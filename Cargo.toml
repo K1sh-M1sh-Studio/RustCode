@@ -2,6 +2,12 @@
 name = "rustcode"
 version = "0.4.0"
 edition = "2021"
+authors = ["K1sh-M1sh", "K1sh-M1sh <kishmish0021@gmail.com>"]
+description = "Легковесная IDE для повседневных задач по программированию, не требует обучение."
+readme = "README.md"
+repository = "https://github.com/K1sh-M1sh-Studio/RustCode"
+license = "MIT"
+build = "src/build.rs"
 
 [dependencies]
 open = "5"
@@ -16,6 +22,7 @@ portable-pty = "0.8"
 vt100 = "0.18"
 sys-locale = "0.3"
 egui_commonmark = "0.18"
+arboard = { version = "3", default-features = false }
 
 [build-dependencies]
 winresource = "0.1"

@@ -113,5 +113,18 @@
   "save_button_an_file": "Save",
   "open_file_button_an_file": "Open file...",
   "error_autosave": "Error to save: ",
-  "save_all": "Save All"
+  "save_all": "Save All",
+  "ctx_undo": "Undo",
+  "ctx_redo": "Redo",
+  "ctx_cut": "Cut",
+  "ctx_copy": "Copy",
+  "ctx_paste": "Paste",
+  "ctx_delete": "Delete",
+  "ctx_select_all": "Select all",
+  "ctx_find": "Find and replace...",
+  "ctx_go_to_line": "Go to line...",
+  "push_failed_title": "Push failed",
+  "push_failed_text": "git push finished with an error:",
+  "push_force_hint": "Continue anyway runs git push --force-with-lease: remote commits that you do not have locally may be overwritten.",
+  "push_continue_anyway": "Continue anyway"
 }

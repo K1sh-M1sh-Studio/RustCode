@@ -113,5 +113,18 @@
   "save_button_an_file": "Сохранить",
   "open_file_button_an_file": "Открыть файл...",
   "error_autosave": "Ошибка сохранения: ",
-  "save_all": "Сохранить всё"
+  "save_all": "Сохранить всё",
+  "ctx_undo": "Отменить",
+  "ctx_redo": "Повторить",
+  "ctx_cut": "Вырезать",
+  "ctx_copy": "Копировать",
+  "ctx_paste": "Вставить",
+  "ctx_delete": "Удалить",
+  "ctx_select_all": "Выделить всё",
+  "ctx_find": "Найти и заменить...",
+  "ctx_go_to_line": "Перейти к строке...",
+  "push_failed_title": "Ошибка выполнения git push",
+  "push_failed_text": "git push завершился с ошибкой:",
+  "push_force_hint": "Все равно продолжить с выполнением команды git push --force-with-lease: коммиты на сервере, которых нет у вас локально, могут быть перезаписаны.",
+  "push_continue_anyway": "Все равно продолжить"
 }

@@ -1,0 +1,92 @@
+/* K1sh-M1sh Members - License MIT */
+/* © 2026, K1sh-M1sh Members */
+
+//! Панель терминала.
+
+use super::*;
+
+impl App {
+    pub(crate) fn new_terminal(&mut self, ctx: &egui::Context) {
+        let cwd = self.root.clone().unwrap_or_else(home_dir);
+        let shell = default_shell(&self.eff.terminal_shell);
+        self.term_counter += 1;
+        let title = format!("{} {}", name_of(Path::new(&shell)), self.term_counter);
+        match terminal::Terminal::spawn(ctx, &shell, &cwd, title) {
+            Ok(t) => {
+                self.terminals.push(t);
+                self.term_active = self.terminals.len() - 1;
+                self.term_error = None;
+            }
+            Err(e) => self.term_error = Some(format!("{} {e}", &self.loc.err_start_terminal)),
+        }
+    }
+
+    pub(crate) fn ui_terminal(&mut self, ctx: &egui::Context) {
+        if self.show_output {
+            egui::TopBottomPanel::bottom("output_panel")
+                .resizable(true)
+                .default_height(150.0)
+                .show(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new(&self.loc.output_text).small().strong());
+                        if ui.small_button(&self.loc.clearning_btn).clicked() { self.output_log.clear(); }
+                        if ui.small_button(&self.loc.hide_btn).clicked() { self.show_output = false; }
+                    });
+                    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                        ui.add(egui::Label::new(RichText::new(&self.output_log).monospace().small()).selectable(true));
+                    });
+                });
+        }
+
+        if !self.show_terminal {
+            self.term_focused = false;
+            return;
+        }
+        if self.trusted && self.terminals.is_empty() && self.term_error.is_none() {
+            self.new_terminal(ctx);
+        }
+        egui::TopBottomPanel::bottom("terminal")
+            .resizable(true)
+            .default_height(260.0)
+            .min_height(100.0)
+            .show(ctx, |ui| {
+                let mut close = None;
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(&self.loc.terminal_text).small().strong());
+                    for (i, t) in self.terminals.iter().enumerate() {
+                        if ui.selectable_label(i == self.term_active, &t.title).clicked() { self.term_active = i; }
+                        if ui.small_button("×").clicked() { close = Some(i); }
+                    }
+                    if self.trusted && ui.small_button("+").clicked() { self.want_new_term = true; }
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if ui.small_button(&self.loc.hide_btn).clicked() { self.show_terminal = false; }
+                    });
+                });
+                if let Some(i) = close {
+                    self.terminals.remove(i);
+                    self.term_active = self.term_active.min(self.terminals.len().saturating_sub(1));
+                    self.term_error = None;
+                }
+                if !self.trusted {
+                    ui.label(&self.loc.err_trust_terminal);
+                    if ui.button(&self.loc.trust_folder).clicked() { self.trust_prompt = true; }
+                    self.term_focused = false;
+                } else if let Some(e) = self.term_error.clone() {
+                    ui.colored_label(Color32::LIGHT_RED, e);
+                    self.term_focused = false;
+                } else if let Some(t) = self.terminals.get_mut(self.term_active) {
+                    let fs = self.eff.terminal_font_size;
+                    self.term_focused = t.ui(ui, fs);
+                } else {
+                    self.term_focused = false;
+                }
+            });
+        if self.want_new_term {
+            self.want_new_term = false;
+            if self.trusted {
+                self.term_error = None;
+                self.new_terminal(ctx);
+            }
+        }
+    }
+}

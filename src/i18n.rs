@@ -149,7 +149,20 @@ pub struct Loc {
     pub save_button_an_file: String,
     pub open_file_button_an_file: String,
     pub save_all: String,
-    pub error_autosave: String
+    pub error_autosave: String,
+    pub ctx_undo: String,
+    pub ctx_redo: String,
+    pub ctx_cut: String,
+    pub ctx_copy: String,
+    pub ctx_paste: String,
+    pub ctx_delete: String,
+    pub ctx_select_all: String,
+    pub ctx_find: String,
+    pub ctx_go_to_line: String,
+    pub push_failed_title: String,
+    pub push_failed_text: String,
+    pub push_force_hint: String,
+    pub push_continue_anyway: String
 }
 
 impl Loc {
