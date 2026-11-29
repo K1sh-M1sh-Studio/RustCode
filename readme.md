@@ -22,5 +22,5 @@
 Для разработчиков своего ПО:
 1. Скачайте этот исходник через GitHub: ``git clone https://github.com/K1sh-M1sh-Studio/RustCode .``
 2. Изменяйте файлы через ваш IDE
-3. Компиляция: ``cmake build --release`` или файл build.bat || Запуск (Для проверки скрипта): ``cmake run``
+3. Компиляция: ``cargo build --release`` или файл build.bat || Запуск (Для проверки скрипта): ``cargo run``
 4. *Обязательно* редактируйте .gitignore, чтобы важные данные и токены не ушли в Git
