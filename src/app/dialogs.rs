@@ -24,7 +24,7 @@ impl App {
     pub(crate) fn dialog_about(&mut self, ctx: &egui::Context) {
         if self.show_about {
             egui::Window::new(&self.loc.about).open(&mut self.show_about).show(ctx, |ui| {
-                ui.label(RichText::new("RustCode v0.4.0").strong());
+                ui.label(RichText::new("RustCode v0.5.0").strong());
                 ui.label(&self.loc.about_text_1);
                 ui.label(&self.loc.about_text_2);
                 ui.label(&self.loc.about_text_3);

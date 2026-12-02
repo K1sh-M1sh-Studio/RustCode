@@ -126,5 +126,7 @@
   "push_failed_title": "Push failed",
   "push_failed_text": "git push finished with an error:",
   "push_force_hint": "Continue anyway runs git push --force-with-lease: remote commits that you do not have locally may be overwritten.",
-  "push_continue_anyway": "Continue anyway"
+  "push_continue_anyway": "Continue anyway",
+  "update_git_btn_hover": "Update Git Status",
+  "update_btn_hover": "Update files tree"
 }

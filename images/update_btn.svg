@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="16"
+   height="16"
+   viewBox="0 0 16 16"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="update_btn.svg"
+   inkscape:export-filename="update_btn.png"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     inkscape:zoom="32"
+     inkscape:cx="4.921875"
+     inkscape:cy="4.984375"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Слой 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <ellipse
+       style="fill:#808080;stroke-width:5.85585"
+       id="path1"
+       cx="8.0059214"
+       cy="8.0098276"
+       rx="7.9902964"
+       ry="7.9820642" />
+    <ellipse
+       style="fill:none;stroke:#c4c4c4;stroke-width:2.242;stroke-dasharray:none;stroke-opacity:1"
+       id="path2"
+       cx="8.0091534"
+       cy="7.8819475"
+       rx="5.3195367"
+       ry="5.2273726" />
+    <path
+       style="fill:#808080;stroke:none;stroke-width:2.242;stroke-dasharray:none;stroke-opacity:1"
+       d="M 9.8773978,7.2920387 15.445864,7.7781746 13.302446,13.34664 9.9657862,14.606174 7.9991455,8.905126 Z"
+       id="path3" />
+    <rect
+       style="fill:#c4c4c4;fill-opacity:1;stroke:#c4c4c4;stroke-width:0.961334;stroke-dasharray:none;stroke-opacity:1"
+       id="rect3"
+       width="0.88660318"
+       height="3.0368798"
+       x="0.38367939"
+       y="12.758519"
+       ry="0"
+       transform="matrix(0.51280632,-0.85850432,0.80917377,0.5875694,0,0)" />
+    <rect
+       style="fill:#c4c4c4;fill-opacity:1;stroke:#c4c4c4;stroke-width:0.937533;stroke-dasharray:none;stroke-opacity:1"
+       id="rect3-2"
+       width="0.86492527"
+       height="2.9607546"
+       x="14.722374"
+       y="-5.7470746"
+       ry="0"
+       transform="matrix(0.71079472,0.70339951,-0.71711606,0.69695377,0,0)" />
+  </g>
+</svg>

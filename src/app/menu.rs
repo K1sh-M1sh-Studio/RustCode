@@ -130,10 +130,38 @@ impl App {
                         self.trust_prompt = true;
                     }
                 }
+
                 if let Some(git::Status::Repo(s)) = &self.git {
-                    let t = format!("git: {} {} {}", s.branch, s.behind, s.ahead);
-                    if ui.button(t).clicked() { self.show_side = true; self.side = Side::Git; }
+                    let response = ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 4.0;
+
+                        ui.add(
+                            egui::Image::new(egui::include_image!("../../images/git_branch.png"))
+                                .fit_to_exact_size(egui::vec2(14.0, 14.0)),
+                        );
+                        ui.label(&s.branch);
+
+                        ui.add(
+                            egui::Image::new(egui::include_image!("../../images/arrow_down.png"))
+                                .fit_to_exact_size(egui::vec2(14.0, 14.0)),
+                        );
+                        ui.label(s.behind.to_string());
+
+                        ui.add(
+                            egui::Image::new(egui::include_image!("../../images/arrow_up.png"))
+                                .fit_to_exact_size(egui::vec2(14.0, 14.0)),
+                        );
+                        ui.label(s.ahead.to_string());
+                    });
+
+                    if response.response.interact(egui::Sense::click()).clicked() {
+                        self.show_side = true;
+                        self.side = Side::Git;
+                    }
+
+                    ui.separator();
                 }
+
                 ui.label(&self.status);
 
                 if self.show_output {

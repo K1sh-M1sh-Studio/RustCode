@@ -126,5 +126,7 @@
   "push_failed_title": "Ошибка выполнения git push",
   "push_failed_text": "git push завершился с ошибкой:",
   "push_force_hint": "Все равно продолжить с выполнением команды git push --force-with-lease: коммиты на сервере, которых нет у вас локально, могут быть перезаписаны.",
-  "push_continue_anyway": "Все равно продолжить"
+  "push_continue_anyway": "Все равно продолжить",
+  "update_git_btn_hover": "Обновить статусы в Git",
+  "update_btn_hover": "Обновить древо файлов"
 }

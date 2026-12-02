@@ -90,16 +90,36 @@ impl App {
         };
         ui.horizontal(|ui| {
             ui.label(RichText::new(name_of(&root).to_uppercase()).strong());
+            let update_icon = egui::Image::new(egui::include_image!("../../images/update_btn.png"))
+                .fit_to_exact_size(egui::vec2(16.0, 16.0));
+
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.small_button(&self.loc.update).clicked() {
-                    self.dir_cache.clear();
-                    self.git_dirty = true;
-                }
+                if ui.add(egui::ImageButton::new(update_icon).frame(false))
+                    .on_hover_text(&self.loc.update_btn_hover)
+                    .clicked()
+                    {
+                        self.dir_cache.clear();
+                        self.git_dirty = true;
+                    }
+
                 if self.trusted {
-                    if ui.small_button("+📁").on_hover_text(&self.loc.new_folder).clicked() {
+                    let folder_icon = egui::Image::new(egui::include_image!("../../images/add_folder.png"))
+                        .fit_to_exact_size(egui::vec2(16.0, 16.0));
+
+                    if ui.add(egui::ImageButton::new(folder_icon).frame(false))
+                        .on_hover_text(&self.loc.new_folder)
+                        .clicked()
+                    {
                         self.new_entry = Some((root.clone(), true, String::new()));
                     }
-                    if ui.small_button("+📄").on_hover_text(&self.loc.new_file).clicked() {
+
+                    let file_icon = egui::Image::new(egui::include_image!("../../images/add_file.png"))
+                        .fit_to_exact_size(egui::vec2(16.0, 16.0));
+
+                    if ui.add(egui::ImageButton::new(file_icon).frame(false))
+                        .on_hover_text(&self.loc.new_file)
+                        .clicked()
+                    {
                         self.new_entry = Some((root.clone(), false, String::new()));
                     }
                 }

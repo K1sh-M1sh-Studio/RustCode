@@ -61,7 +61,7 @@ impl App {
                 changed |= ui.checkbox(&mut s.line_numbers, &loc.settings_line_numbers).changed();
                 changed |= ui.checkbox(&mut s.indent_guides, &loc.settings_indent_guides).changed();
                 /*egui::ComboBox::from_label("Тема").selected_text(s.theme.clone()).show_ui(ui, |ui| {
-                    for n in &theme_names { if ui.selectable_value(&mut s.theme, n.clone(), n).changed() { changed = true; } } Раньше здесь был мат
+                    for n in &theme_names { if ui.selectable_value(&mut s.theme, n.clone(), n).changed() { changed = true; } } // Раньше здесь был мат
                 }); */
                 ui.push_id("settings_theme_combo", |ui| {
                     egui::ComboBox::from_label(&self.loc.settings_theme)

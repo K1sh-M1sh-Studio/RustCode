@@ -62,8 +62,9 @@ impl App {
         ui.vertical_centered(|ui| {
             ui.add_space(40.0);
             ui.add(
-                egui::Image::new(egui::include_image!("../../images/icon.png"))
-                    .fit_to_exact_size(egui::vec2(96.0, 96.0)) // Размер иконки 96x96 пикселей
+                egui::Image::new(egui::include_image!("../../images/icon_black.png"))
+                    .fit_to_exact_size(egui::vec2(96.0, 96.0))
+                    .tint(ui.visuals().text_color())
             );
             ui.add_space(20.0);
             ui.heading("RustCode");

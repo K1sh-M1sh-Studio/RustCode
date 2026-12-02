@@ -44,7 +44,16 @@ impl App {
                                 }
                             }
                         });
-                    if ui.button(&self.loc.update).clicked() { acts.push(GitAct::Refresh); }
+
+                    let update_git = egui::Image::new(egui::include_image!("../../images/update_btn.png"))
+                        .fit_to_exact_size(egui::vec2(16.0, 16.0));
+
+                    if ui.add(egui::ImageButton::new(update_git).frame(false))
+                        .on_hover_text(&self.loc.update_git_btn_hover)
+                        .clicked()
+                        {
+                            acts.push(GitAct::Refresh);
+                        }
                 });
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut self.new_branch).hint_text(&self.loc.new_branch).desired_width(110.0));
