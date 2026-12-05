@@ -8,7 +8,7 @@ use super::*;
 impl App {
     pub(crate) fn ui_title_bar(&mut self, ctx: &egui::Context) {
         egui::TopBottomPanel::top("title_bar")
-            .frame(egui::Frame::none().inner_margin(egui::Margin::symmetric(8.0, 4.0)).fill(ctx.style().visuals.widgets.noninteractive.bg_fill))
+            .frame(egui::Frame::none().inner_margin(egui::Margin::symmetric(8, 4)).fill(ctx.style().visuals.widgets.noninteractive.bg_fill))
             .show(ctx, |ui| {
                 let title_bar_rect = ui.max_rect();
                 let response = ui.interact(title_bar_rect, egui::Id::new("title_bar_drag"), Sense::click_and_drag());
@@ -28,9 +28,9 @@ impl App {
                     let title = if !self.trusted && self.root.is_some() {
                         format!("RustCode || {} || {}", project_name, &self.loc.limited_mode)
                     } else if self.root.is_some() {
-                        format!("RustCode || {}", project_name)
+                        format!("RustCode >> Beta || {}", project_name)
                     } else {
-                        "RustCode".to_string()
+                        "RustCode >> Beta".to_string()
                     };
 
                     ui.label(RichText::new(title).strong());
@@ -196,6 +196,13 @@ impl App {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui.button("⚙").clicked() { self.show_settings = true; }
                     let ind = if self.eff.insert_spaces { format!("{} {}", self.loc.spaces, self.eff.tab_size) } else { "Tab".to_string() };
+                    if ui.button(&self.loc.report_a_bug_btn_down)
+                        .on_hover_text(&self.loc.qa_engineer)
+                        .clicked()
+                        {
+                            self.show_issues = true; ui.close_menu();
+                        }
+
                     ui.label(format!("{ind}   UTF-8"));
                 });
             });

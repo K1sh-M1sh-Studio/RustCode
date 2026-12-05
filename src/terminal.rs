@@ -278,7 +278,7 @@ impl Terminal {
                 if focused {
                     painter.rect_filled(cur_rect, 0.0, Color32::from_white_alpha(140));
                 } else {
-                    painter.rect_stroke(cur_rect, 0.0, egui::Stroke::new(1.0_f32, Color32::GRAY));
+                    painter.rect_stroke(cur_rect, 0.0, egui::Stroke::new(1.0_f32, Color32::GRAY), egui::StrokeKind::Inside);
                 }
             }
         }

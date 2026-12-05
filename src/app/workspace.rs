@@ -37,11 +37,11 @@ impl App {
 
     pub(crate) fn apply_theme(&mut self, ctx: &egui::Context) {
         let mut style = (*ctx.style()).clone();
-        style.visuals.widgets.noninteractive.rounding = egui::Rounding::same(6.0);
-        style.visuals.widgets.inactive.rounding = egui::Rounding::same(6.0);
-        style.visuals.widgets.hovered.rounding = egui::Rounding::same(6.0);
-        style.visuals.widgets.active.rounding = egui::Rounding::same(6.0);
-        style.visuals.window_rounding = egui::Rounding::same(10.0);
+        style.visuals.widgets.noninteractive.corner_radius = egui::CornerRadius::same(6);
+        style.visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(6);
+        style.visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(6);
+        style.visuals.widgets.active.corner_radius = egui::CornerRadius::same(6);
+        style.visuals.window_corner_radius = egui::CornerRadius::same(10);
         style.animation_time = 0.15;
         ctx.set_style(style);
 

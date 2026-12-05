@@ -69,13 +69,25 @@ impl App {
 
         match output {
             Ok(out) => {
-                self.output_log.push_str(&String::from_utf8_lossy(&out.stdout));
+                let stdout = String::from_utf8_lossy(&out.stdout);
+                self.output_log.push_str(&stdout);
+
                 let stderr = String::from_utf8_lossy(&out.stderr);
                 if !stderr.is_empty() {
                     self.output_log.push_str("\n--- STDERR ---\n");
                     self.output_log.push_str(&stderr);
                 }
-                self.status = if out.status.success() { self.loc.successfully_start.clone() } else { self.loc.unsuccessfully_start.clone() };
+
+                let has_warnings = stdout.to_lowercase().contains("warning")
+                    || stderr.to_lowercase().contains("warning");
+
+                self.status = if !out.status.success() {
+                    self.loc.unsuccessfully_start.clone()
+                } else if has_warnings {
+                    self.loc.warning_start.to_string()
+                } else {
+                    self.loc.successfully_start.clone()
+                };
             }
             Err(e) => {
                 self.output_log.push_str(&format!("{}: {}\n", &self.loc.unsuccessfully_start, e));

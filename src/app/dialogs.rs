@@ -24,7 +24,15 @@ impl App {
     pub(crate) fn dialog_about(&mut self, ctx: &egui::Context) {
         if self.show_about {
             egui::Window::new(&self.loc.about).open(&mut self.show_about).show(ctx, |ui| {
-                ui.label(RichText::new("RustCode v0.5.0").strong());
+                ui.vertical_centered(|ui| {
+                    ui.add(
+                        egui::Image::new(egui::include_image!("../../images/icon_black.png"))
+                            .fit_to_exact_size(egui::vec2(96.0, 96.0))
+                            .tint(ui.visuals().text_color()),
+                    );
+                });
+                ui.add_space(20.0);
+                ui.label(RichText::new("RustCode v0.6.0").strong());
                 ui.label(&self.loc.about_text_1);
                 ui.label(&self.loc.about_text_2);
                 ui.label(&self.loc.about_text_3);

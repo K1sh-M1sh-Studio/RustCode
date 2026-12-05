@@ -31,7 +31,7 @@ impl App {
             .and_then(|t| t.settings.background)
             .map(|c| Color32::from_rgb(c.r, c.g, c.b))
             .unwrap_or(ctx.style().visuals.panel_fill);
-        let frame = egui::Frame::none().fill(bg).inner_margin(egui::Margin::same(4.0));
+        let frame = egui::Frame::NONE.fill(bg).inner_margin(egui::Margin::same(4));
         egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
             let mut close = None;
             let mut activate = None;

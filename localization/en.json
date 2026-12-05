@@ -128,5 +128,8 @@
   "push_force_hint": "Continue anyway runs git push --force-with-lease: remote commits that you do not have locally may be overwritten.",
   "push_continue_anyway": "Continue anyway",
   "update_git_btn_hover": "Update Git Status",
-  "update_btn_hover": "Update files tree"
+  "update_btn_hover": "Update files tree",
+  "report_a_bug_btn_down": "See a bug?",
+  "qa_engineer": "Reported a bug? Well... You QA-engineer!",
+  "warning_start": "Complited with Warnings"
 }

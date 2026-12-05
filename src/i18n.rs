@@ -164,7 +164,10 @@ pub struct Loc {
     pub push_force_hint: String,
     pub push_continue_anyway: String,
     pub update_git_btn_hover: String,
-    pub update_btn_hover: String
+    pub update_btn_hover: String,
+    pub report_a_bug_btn_down: String,
+    pub qa_engineer: String,
+    pub warning_start: String
 }
 
 impl Loc {
