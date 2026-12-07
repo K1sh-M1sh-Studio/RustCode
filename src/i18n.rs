@@ -167,7 +167,10 @@ pub struct Loc {
     pub update_btn_hover: String,
     pub report_a_bug_btn_down: String,
     pub qa_engineer: String,
-    pub warning_start: String
+    pub warning_start: String,
+    pub git_branch_text: String,
+    pub incoming_changes: String,
+    pub outgoing_changes: String
 }
 
 impl Loc {

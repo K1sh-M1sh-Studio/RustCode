@@ -131,5 +131,8 @@
   "update_btn_hover": "Update files tree",
   "report_a_bug_btn_down": "See a bug?",
   "qa_engineer": "Reported a bug? Well... You QA-engineer!",
-  "warning_start": "Complited with Warnings"
+  "warning_start": "Complited with Warnings",
+  "git_branch_text": "Git Branch",
+  "incoming_changes": "Incoming Changes",
+  "outgoing_changes": "Outgoing Changes"
 }

@@ -66,15 +66,18 @@ impl App {
                     .fit_to_exact_size(egui::vec2(96.0, 96.0))
                     .tint(ui.visuals().text_color())
             );
-            ui.add_space(20.0);
-            ui.heading("RustCode");
+            ui.add_space(10.0);
+            ui.heading("RustCode >> Beta");
             ui.label(&self.loc.welcome_cap);
             ui.add_space(16.0);
             if ui.button(&self.loc.open_folder).clicked() {
                 if let Some(p) = rfd::FileDialog::new().pick_folder() { self.set_root(p); }
             }
-            if ui.button(&self.loc.open_file).clicked() {
+            if ui.button(&self.loc.open_file_button_an_file).clicked() {
                 if let Some(p) = rfd::FileDialog::new().pick_file() { self.open_file(p); }
+            }
+            if ui.button(&self.loc.report_a_bug_btn_down).clicked() {
+                self.show_issues = true; ui.close_menu();
             }
             ui.add_space(16.0);
             ui.label(&self.loc.welcome_text);

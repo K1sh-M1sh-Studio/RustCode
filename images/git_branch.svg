@@ -26,9 +26,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="px"
-     inkscape:zoom="36.018252"
-     inkscape:cx="8.6761568"
-     inkscape:cy="8.565102"
+     inkscape:zoom="22.627417"
+     inkscape:cx="10.142563"
+     inkscape:cy="8.3747959"
      inkscape:window-width="1920"
      inkscape:window-height="1017"
      inkscape:window-x="-8"
@@ -50,28 +50,30 @@
        y="7.1488028"
        ry="0.23941536" />
     <rect
-       style="fill:#999999;stroke:none;stroke-width:1.55487"
-       id="rect1-8"
-       width="5.8170609"
-       height="1.5439444"
-       x="8.6077614"
-       y="4.2791572"
-       ry="0.23941536" />
+       style="fill:#999999;stroke-width:1.66597"
+       id="rect2"
+       width="7.1319089"
+       height="1.5219064"
+       x="5.5322971"
+       y="0.34959486"
+       ry="0.15775852" />
     <rect
-       style="fill:#999999;stroke:none;stroke-width:1.35246"
-       id="rect1-8-1"
-       width="4.4011121"
-       height="1.5439444"
-       x="3.9742632"
-       y="9.2478466"
-       ry="0.23941536" />
+       style="fill:#999999;stroke-width:1.61447"
+       id="rect2-8"
+       width="6.3301239"
+       height="1.6102947"
+       x="9.3033743"
+       y="13.776876"
+       ry="0.16692072" />
     <path
-       style="fill:#999999;stroke:none;stroke-width:2.242"
-       d="M 4.2404908,9.2466258 3.1214724,7.7546012 1.9828221,7.9509202 4.1030675,10.777914 Z"
-       id="path1" />
+       style="fill:#999999;stroke-width:2.242"
+       d="M 9.5214723,13.801227 5.8503067,8.5202453 4.0834355,8.4809815 l 4.4171779,6.7926375 0.1605593,0.10998 1.2882956,-0.0038 z"
+       id="path2"
+       sodipodi:nodetypes="ccccccc" />
     <path
-       style="fill:#999999;stroke:none;stroke-width:2.242"
-       d="M 8.8736196,5.8110429 5.202454,7.6957055 3.6907975,7.6760736 2.4932515,7.5190184 8.7754601,4.2993865 Z"
-       id="path2" />
+       style="fill:#999999;stroke-width:2.242"
+       d="M 5.71875,1.875 3.0625,7.53125 1.15625,7.5 4.5234375,0.34375 l 1.9140625,0 V 1.375 Z"
+       id="path3"
+       sodipodi:nodetypes="ccccccc" />
   </g>
 </svg>

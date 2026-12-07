@@ -131,5 +131,8 @@
   "update_btn_hover": "Обновить древо файлов",
   "report_a_bug_btn_down": "Заметили баг?",
   "qa_engineer": "Сообщили о баге? Ну... ты теперь QA-инженер!",
-  "warning_start": "Завершено с предупреждением"
+  "warning_start": "Завершено с предупреждением",
+  "git_branch_text": "Ветка Git",
+  "incoming_changes": "Входящие изменения",
+  "outgoing_changes": "Исходящие изменения"
 }

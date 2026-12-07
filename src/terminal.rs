@@ -192,11 +192,11 @@ impl Terminal {
                         typed = true;
                     }
                     Event::Copy => {
-                        // УБРАНО: self.send(&[3]);
+                        // self.send(&[3]);
                         // Теперь копирование не будет убивать процесс.
                     }
                     Event::Cut => {
-                        // УБРАНО: self.send(&[0x18]);
+                        // self.send(&[0x18]);
                     }
                     Event::Key { key, pressed: true, modifiers, .. } => {
                         if let Some(b) = key_bytes(key, &modifiers, app) {

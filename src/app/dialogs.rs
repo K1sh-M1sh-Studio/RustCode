@@ -32,7 +32,7 @@ impl App {
                     );
                 });
                 ui.add_space(20.0);
-                ui.label(RichText::new("RustCode v0.6.0").strong());
+                ui.label(RichText::new("RustCode v0.7.0").strong());
                 ui.label(&self.loc.about_text_1);
                 ui.label(&self.loc.about_text_2);
                 ui.label(&self.loc.about_text_3);

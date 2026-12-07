@@ -138,19 +138,22 @@ impl App {
                         ui.add(
                             egui::Image::new(egui::include_image!("../../images/git_branch.png"))
                                 .fit_to_exact_size(egui::vec2(14.0, 14.0)),
-                        );
+                        )
+                        .on_hover_text(&self.loc.git_branch_text);
                         ui.label(&s.branch);
 
                         ui.add(
                             egui::Image::new(egui::include_image!("../../images/arrow_down.png"))
                                 .fit_to_exact_size(egui::vec2(14.0, 14.0)),
-                        );
+                        )
+                        .on_hover_text(&self.loc.incoming_changes);
                         ui.label(s.behind.to_string());
 
                         ui.add(
                             egui::Image::new(egui::include_image!("../../images/arrow_up.png"))
                                 .fit_to_exact_size(egui::vec2(14.0, 14.0)),
-                        );
+                        )
+                        .on_hover_text(&self.loc.outgoing_changes);
                         ui.label(s.ahead.to_string());
                     });
 
