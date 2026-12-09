@@ -3,6 +3,7 @@
 
 //! Общая раскладка: боковая панель, центральная область, приветствие.
 
+use crate::version;
 use super::*;
 
 impl App {
@@ -67,7 +68,7 @@ impl App {
                     .tint(ui.visuals().text_color())
             );
             ui.add_space(10.0);
-            ui.heading("RustCode >> Beta");
+            ui.heading(format!("RustCode >> Beta v.{}", version::get_version()));
             ui.label(&self.loc.welcome_cap);
             ui.add_space(16.0);
             if ui.button(&self.loc.open_folder).clicked() {

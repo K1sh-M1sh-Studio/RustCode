@@ -4,6 +4,7 @@
 //! Заголовок окна, верхнее меню и строка состояния.
 
 use super::*;
+use crate::version;
 
 impl App {
     pub(crate) fn ui_title_bar(&mut self, ctx: &egui::Context) {
@@ -26,9 +27,9 @@ impl App {
 
                     let project_name = self.root.as_ref().map(|p| name_of(p)).unwrap_or_else(|| self.loc.unnamed.clone());
                     let title = if !self.trusted && self.root.is_some() {
-                        format!("RustCode || {} || {}", project_name, &self.loc.limited_mode)
+                        format!("RustCode >> Beta v.{}|| {} || {}", version::get_version(), project_name, &self.loc.limited_mode)
                     } else if self.root.is_some() {
-                        format!("RustCode >> Beta || {}", project_name)
+                        format!("RustCode >> Beta v.{} || {}", version::get_version(), project_name)
                     } else {
                         "RustCode >> Beta".to_string()
                     };

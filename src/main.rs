@@ -12,12 +12,14 @@ mod i18n;
 mod settings;
 mod terminal;
 mod util;
+mod version;
 
 use app::App;
 use eframe::egui;
 use std::path::PathBuf;
 
 fn main() -> eframe::Result<()> {
+    println!("Version: {}", version::get_version());
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 800.0])

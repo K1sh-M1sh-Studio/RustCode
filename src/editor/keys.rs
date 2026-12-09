@@ -9,7 +9,7 @@ use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::{self, Key, Modifiers};
 use std::time::Instant;
 
-/// Автозакрытие скобок. Вызывать только если редактор в фокусе и не readonly.
+/// Автозакрытие скобок и кавычек. Вызывать только если редактор в фокусе и не readonly.
 pub fn auto_close_brackets(ctx: &egui::Context, id: egui::Id, text: &mut String, dirty: &mut bool) {
     if let Some((a, b)) = cursor_range(ctx, id) {
         let mut consume_event = false;
@@ -19,14 +19,36 @@ pub fn auto_close_brackets(ctx: &egui::Context, id: egui::Id, text: &mut String,
         ctx.input(|i| {
             for ev in &i.events {
                 if let egui::Event::Text(t) = ev {
-                    let open = match t.as_str() { "(" => Some(")"), "{" => Some("}"), "[" => Some("]"), "<" => Some(">"), _ => None };
-                    if let Some(close) = open {
-                        insert_text = Some(format!("{}{}", t, close));
+                    let next_c = text.chars().nth(a);
+
+                    // Сначала проверяем перешагивание (только если нет выделения текста a == b)
+                    let is_closing_match = a == b && match (t.as_str(), next_c) {
+                        (")", Some(')'))
+                        | ("}", Some('}'))
+                        | ("]", Some(']'))
+                        | (">", Some('>'))
+                        | ("\"", Some('"'))
+                        | ("'", Some('\'')) => true,
+                        _ => false,
+                    };
+
+                    if is_closing_match {
+                        move_right = true;
                         consume_event = true;
-                    } else if let Some(next_c) = text.chars().nth(a) {
-                        if (t == ")" && next_c == ')') || (t == "}" && next_c == '}') ||
-                           (t == "]" && next_c == ']') || (t == ">" && next_c == '>') {
-                            move_right = true;
+                    } else {
+                        // Автозакрытие скобок и кавычек
+                        let open = match t.as_str() {
+                            "(" => Some(")"),
+                            "{" => Some("}"),
+                            "[" => Some("]"),
+                            "<" => Some(">"),
+                            "\"" => Some("\""),
+                            "'" => Some("'"),
+                            _ => None,
+                        };
+
+                        if let Some(close) = open {
+                            insert_text = Some(format!("{}{}", t, close));
                             consume_event = true;
                         }
                     }

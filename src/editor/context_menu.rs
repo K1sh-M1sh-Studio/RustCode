@@ -34,6 +34,8 @@ fn ctrl(key: &str) -> String {
     }
 }
 
+// У K1sh-M1sh'а нет устройства на MacOS, он не может проверить(
+
 /// Запоминает выделение в момент открытия меню (клик по пункту может увести фокус из редактора).
 pub fn remember_selection(ctx: &egui::Context, id: egui::Id) {
     let sel = cursor_range(ctx, id);

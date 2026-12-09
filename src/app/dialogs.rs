@@ -4,6 +4,7 @@
 //! Диалоговые окна (о программе, выход, поиск, переход к строке, git push и т.д.).
 
 use super::*;
+use crate::version;
 
 impl App {
     pub(crate) fn ui_dialogs(&mut self, ctx: &egui::Context) {
@@ -32,7 +33,7 @@ impl App {
                     );
                 });
                 ui.add_space(20.0);
-                ui.label(RichText::new("RustCode v0.7.0").strong());
+                ui.label(RichText::new(format!("RustCode v.{}", version::get_version())).strong());
                 ui.label(&self.loc.about_text_1);
                 ui.label(&self.loc.about_text_2);
                 ui.label(&self.loc.about_text_3);
