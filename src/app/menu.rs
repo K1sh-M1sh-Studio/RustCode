@@ -9,7 +9,7 @@ use crate::version;
 impl App {
     pub(crate) fn ui_title_bar(&mut self, ctx: &egui::Context) {
         egui::TopBottomPanel::top("title_bar")
-            .frame(egui::Frame::none().inner_margin(egui::Margin::symmetric(8, 4)).fill(ctx.style().visuals.widgets.noninteractive.bg_fill))
+            .frame(egui::Frame::NONE.inner_margin(egui::Margin::symmetric(8, 4)).fill(ctx.style().visuals.widgets.noninteractive.bg_fill))
             .show(ctx, |ui| {
                 let title_bar_rect = ui.max_rect();
                 let response = ui.interact(title_bar_rect, egui::Id::new("title_bar_drag"), Sense::click_and_drag());
@@ -31,7 +31,7 @@ impl App {
                     } else if self.root.is_some() {
                         format!("RustCode >> Beta v.{} || {}", version::get_version(), project_name)
                     } else {
-                        "RustCode >> Beta".to_string()
+                        format!("RustCode >> Beta v.{}", version::get_version()).to_string()
                     };
 
                     ui.label(RichText::new(title).strong());
@@ -193,7 +193,7 @@ impl App {
                             egui::Image::new(egui::include_image!("../../images/done.png"))
                                 .fit_to_exact_size(egui::vec2(16.0, 16.0)),
                         );
-                        ui.colored_label(Color32::GREEN, &self.loc.well_done);
+                        ui.colored_label(Color32::from_rgb(46, 139, 87), &self.loc.well_done);
                     }
                 }
 

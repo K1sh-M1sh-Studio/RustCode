@@ -70,7 +70,7 @@ impl App {
             ui.add_space(10.0);
             ui.heading(format!("RustCode >> Beta v.{}", version::get_version()));
             ui.label(&self.loc.welcome_cap);
-            ui.add_space(16.0);
+            ui.add_space(10.0);
             if ui.button(&self.loc.open_folder).clicked() {
                 if let Some(p) = rfd::FileDialog::new().pick_folder() { self.set_root(p); }
             }

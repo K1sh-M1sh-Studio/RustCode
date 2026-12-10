@@ -25,9 +25,6 @@ use crate::settings::{ProjectSettings, SessionData, Settings, TrustStore};
 use crate::util::*;
 use crate::{git, highlight, settings, terminal};
 use eframe::egui::text::{CCursor, CCursorRange, LayoutJob};
-use eframe::egui::{
-    self, pos2, vec2, Align, Align2, Color32, FontId, Key, Layout, Modifiers, RichText, Sense, TextFormat,
-};
 use std::collections::hash_map::DefaultHasher;
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
@@ -38,6 +35,9 @@ use std::thread;
 use std::time::{Duration, Instant};
 use syntect::highlighting::{Theme, ThemeSet};
 use syntect::parsing::SyntaxSet;
+use eframe::egui::{
+    self, vec2, Align, Align2, Color32, FontId, Key, Layout, Modifiers, RichText, Sense, TextFormat,
+};
 
 pub(crate) struct Tab {
     uid: u64,
@@ -52,6 +52,7 @@ pub(crate) struct Tab {
     gkey: u64,
     galley: Option<Arc<egui::Galley>>,
     pending_cursor: Option<usize>,
+    pending_scroll: Option<egui::Vec2>,
 }
 
 impl Tab {
@@ -69,6 +70,7 @@ impl Tab {
             gkey: 0,
             galley: None,
             pending_cursor: None,
+            pending_scroll: None,
         }
     }
 }
@@ -177,6 +179,7 @@ pub(crate) struct App {
     all_suggestions: Vec<String>,
     autocomplete: Autocomplete,
     pending_undo: Option<bool>,
+    ime_composing: bool,
 
     show_find: bool,
     focus_find: bool,
@@ -208,6 +211,11 @@ impl App {
         }
 
         egui_extras::install_image_loaders(&cc.egui_ctx);
+
+        // В debug-сборке egui рисует оранжевые линии у элементов, не выровненных по пикселям
+        // (например, после прокрутки к найденному слову). Отключаем.
+        #[cfg(debug_assertions)]
+        cc.egui_ctx.all_styles_mut(|s| s.debug.show_unaligned = false);
 
         let (tx, rx) = channel();
         let mut app = Self {
@@ -264,6 +272,7 @@ impl App {
             all_suggestions: Vec::new(),
             autocomplete: Autocomplete::default(),
             pending_undo: None,
+            ime_composing: false,
 
             show_find: false,
             focus_find: false,
@@ -288,6 +297,14 @@ impl App {
                 for tab_path in tabs_to_open {
                     app.open_file(tab_path);
                 }
+                // Восстанавливаем курсор и прокрутку для каждой открытой вкладки
+                for tab in &mut app.tabs {
+                    if let Some(p) = &tab.path {
+                        let key = p.to_string_lossy().to_string();
+                        tab.pending_cursor = app.session.cursors.get(&key).copied();
+                        tab.pending_scroll = app.session.scrolls.get(&key).map(|&[x, y]| vec2(x, y));
+                    }
+                }
                 if app.session.active < app.tabs.len() {
                     app.active = app.session.active;
                 }
@@ -299,6 +316,30 @@ impl App {
 }
 
 impl eframe::App for App {
+    /// Linux: русские (и другие не латинские) буквы могут приходить как `Ime::Commit`
+    /// без начала композиции, и `TextEdit` их отбрасывает. Превращаем их в обычный ввод.
+    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        if !cfg!(target_os = "linux") {
+            return;
+        }
+        for ev in raw_input.events.iter_mut() {
+            match ev {
+                egui::Event::Ime(egui::ImeEvent::Preedit(s)) => {
+                    self.ime_composing = !s.is_empty();
+                }
+                egui::Event::Ime(egui::ImeEvent::Commit(s)) => {
+                    // Настоящий метод ввода (с предпросмотром) не трогаем
+                    if !self.ime_composing && s != "\n" && s != "\r" {
+                        let text = std::mem::take(s);
+                        *ev = egui::Event::Text(text);
+                    }
+                    self.ime_composing = false;
+                }
+                _ => {}
+            }
+        }
+    }
+
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.pump();
         self.apply_theme(ctx);

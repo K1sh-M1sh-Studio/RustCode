@@ -27,11 +27,15 @@ fn text_area(
     layouter: &mut dyn FnMut(&egui::Ui, &str, f32) -> Arc<egui::Galley>,
     p: &TextArea,
     scroll_to: Option<usize>,
+    pending_scroll: Option<egui::Vec2>,
     on_response: &mut dyn FnMut(&egui::Response),
-) -> bool {
+) -> (bool, egui::Vec2) {
     let mut changed = false;
-    let sa = if p.eff.word_wrap { egui::ScrollArea::vertical() } else { egui::ScrollArea::both() };
-    sa.id_salt(scroll_id).auto_shrink([false, false]).show(ui, |ui| {
+    let mut sa = if p.eff.word_wrap { egui::ScrollArea::vertical() } else { egui::ScrollArea::both() };
+    if let Some(offset) = pending_scroll {
+        sa = sa.scroll_offset(offset);
+    }
+    let scroll_out = sa.id_salt(scroll_id).auto_shrink([false, false]).show(ui, |ui| {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
             let gutter = if p.eff.line_numbers {
@@ -74,7 +78,7 @@ fn text_area(
             }
         });
     });
-    changed
+    (changed, scroll_out.state.offset)
 }
 
 impl App {
@@ -90,9 +94,11 @@ impl App {
         let font = FontId::monospace(eff.font_size);
         let (cw, rh) = ui.fonts(|f| (f.glyph_width(&font, 'M'), f.row_height(&font)));
 
-        let Tab { uid, text, dirty, readonly, last_edit, hl, gkey, galley, ext, path, pending_cursor, .. } = tab;
+        let Tab { uid, text, dirty, readonly, last_edit, hl, gkey, galley, ext, path, pending_cursor, pending_scroll, .. } = tab;
         let id = egui::Id::new(("editor", *uid));
         let ctx = ui.ctx().clone();
+        let restore_scroll = pending_scroll.take();
+        let mut current_scroll = egui::Vec2::ZERO;
 
 
         // Отложенные Undo/Redo из контекстного меню: событие должно попасть в кадр до TextEdit
@@ -112,7 +118,6 @@ impl App {
             }
         }
 
-        // Сохраняем позицию курсора
         if let Some((a, _)) = cursor_range(&ctx, id) {
             if let Some(p) = path {
                 self.session.cursors.insert(p.to_string_lossy().to_string(), a);
@@ -181,20 +186,22 @@ impl App {
             }
         };
 
+        let scroll_to = self.scroll_to_char.take();
         if *ext == "md" {
             ui.columns(2, |cols| {
                 // ЛЕВАЯ КОЛОНКА: Редактор
                 {
                     let mut ro: &str = text.as_str();
                     let buf: &mut dyn egui::TextBuffer = if ro_flag { &mut ro } else { text };
-                    if text_area(&mut cols[0], "md_editor_scroll", buf, &mut layouter, &params, None, &mut on_response) {
-                        changed = true;
-                    }
+                    let scroll_salt = format!("md_editor_scroll_{}", *uid);
+                    let (c, off) = text_area(&mut cols[0], &scroll_salt, buf, &mut layouter, &params, scroll_to, restore_scroll, &mut on_response);
+                    if c { changed = true; }
+                    current_scroll = off;
                 }
 
                 // ПРАВАЯ КОЛОНКА: Превью
                 egui::ScrollArea::vertical()
-                    .id_salt("md_preview_scroll")
+                    .id_salt(format!("md_preview_scroll_{}", *uid))
                     .show(&mut cols[1], |ui| {
                         let text_view = text.as_str();
                         egui_commonmark::CommonMarkViewer::new()
@@ -203,12 +210,20 @@ impl App {
             });
         } else {
             // --- ОБЫЧНЫЙ РЕЖИМ ---
-            let scroll_to = self.scroll_to_char.take();
             let mut ro: &str = text.as_str();
             let buf: &mut dyn egui::TextBuffer = if ro_flag { &mut ro } else { text };
-            if text_area(ui, "normal_editor_scroll", buf, &mut layouter, &params, scroll_to, &mut on_response) {
-                changed = true;
-            }
+            // Для обычного режима:
+            let scroll_salt = format!("normal_editor_scroll_{}", *uid);
+            let (c, off) = text_area(ui, &scroll_salt, buf, &mut layouter, &params, scroll_to, restore_scroll, &mut on_response);
+            if c { changed = true; }
+            current_scroll = off;
+        }
+
+        if let Some(p) = path {
+            self.session.scrolls.insert(
+                p.to_string_lossy().to_string(),
+                [current_scroll.x, current_scroll.y],
+            );
         }
 
         // Действие из контекстного меню

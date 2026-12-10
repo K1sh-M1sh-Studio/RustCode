@@ -33,7 +33,8 @@ impl Language {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)]
+#[derive(Clone, Debug, Deserialize)]
 pub struct Loc {
     pub ready: String,
     pub well_done: String,

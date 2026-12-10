@@ -152,15 +152,19 @@ impl App {
                                 let sel_start = tab.text[..byte_pos].chars().count();
                                 let sel_end = sel_start + self.find_text.chars().count();
 
-                                if let Some(mut st) = egui::TextEdit::load_state(ctx, id) {
-                                    st.cursor.set_char_range(Some(CCursorRange::two(
-                                        CCursor::new(sel_end),
-                                        CCursor::new(sel_start),
-                                    )));
-                                    st.store(ctx, id);
-                                }
-                                // Даем команду редактору прокрутиться к этой позиции
+                                // Берём существующее состояние или создаём новое, чтобы точно записать курсор
+                                let mut st = egui::TextEdit::load_state(ctx, id).unwrap_or_default();
+                                st.cursor.set_char_range(Some(CCursorRange::two(
+                                    CCursor::new(sel_end),   // сюда встанет курсор (конец слова)
+                                    CCursor::new(sel_start), // отсюда начнётся выделение (начало слова)
+                                )));
+                                st.store(ctx, id);
+
+                                // Переводим фокус на редактор, чтобы egui подсветил выделение и показал курсор
+                                ctx.memory_mut(|m| m.request_focus(id));
+
                                 self.scroll_to_char = Some(sel_start);
+                                ctx.request_repaint();
                                 self.status = self.loc.found.clone();
                             } else {
                                 self.status = self.loc.nothing_found.clone();
@@ -222,21 +226,25 @@ impl App {
             if should_goto {
                 if let Some(tab) = self.tabs.get(self.active) {
                     let id = egui::Id::new(("editor", tab.uid));
-                    let mut count = 1;
-                    let mut byte_pos = 0;
-                    for (b, c) in tab.text.char_indices() {
-                        if c == '\n' { count += 1; }
-                        if count == self.goto_line {
-                            byte_pos = if b == 0 { 0 } else { b + 1 };
-                            break;
-                        }
-                    }
+                    // Начало нужной строки; если такой строки нет - конец файла
+                    let byte_pos = if self.goto_line <= 1 {
+                        0
+                    } else {
+                        tab.text
+                            .match_indices('\n')
+                            .nth(self.goto_line - 2)
+                            .map(|(i, _)| i + 1)
+                            .unwrap_or(tab.text.len())
+                    };
                     let char_idx = tab.text[..byte_pos].chars().count();
                     if let Some(mut st) = egui::TextEdit::load_state(ctx, id) {
                         st.cursor.set_char_range(Some(CCursorRange::one(CCursor::new(char_idx))));
                         st.store(ctx, id);
                         // Возвращаем фокус в редактор после перехода к строке
                         ctx.memory_mut(|m| m.request_focus(id));
+                        // Прокручиваем редактор к строке
+                        self.scroll_to_char = Some(char_idx);
+                        ctx.request_repaint();
                     }
                 }
                 self.show_goto = false;

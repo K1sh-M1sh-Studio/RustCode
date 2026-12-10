@@ -158,6 +158,7 @@ pub struct SessionData {
     pub tabs: Vec<PathBuf>,
     pub active: usize,
     pub cursors: HashMap<String, usize>,
+    pub scrolls: HashMap<String, [f32; 2]>,
 }
 
 impl SessionData {
