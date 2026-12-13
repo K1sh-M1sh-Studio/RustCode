@@ -17,6 +17,7 @@ mod menu;
 mod settings_dialog;
 mod shortcuts;
 mod terminal_panel;
+mod vs_style;
 mod workspace;
 
 use crate::editor::Autocomplete;
@@ -363,10 +364,11 @@ impl eframe::App for App {
         }
 
         self.ui_title_bar(ctx);
-        self.ui_menu(ctx);
+        self.ui_toolbar(ctx);
         self.ui_status(ctx);
         self.ui_terminal(ctx);
         self.ui_sidebar(ctx);
+        self.ui_tabs(ctx);
         self.ui_central(ctx);
         self.ui_dialogs(ctx);
 

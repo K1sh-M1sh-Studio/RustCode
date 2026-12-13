@@ -6,7 +6,7 @@
 use super::*;
 use crate::editor::{context_menu, keys, paint, EditAction};
 
-/// Общие параметры отрисовки текстовой области.
+// Общие параметры отрисовки текстовой области.
 struct TextArea<'a> {
     id: egui::Id,
     eff: &'a Settings,
@@ -18,8 +18,8 @@ struct TextArea<'a> {
     rows: usize,
 }
 
-/// Одна прокручиваемая текстовая область с номерами строк и направляющими отступов.
-/// Общая для обычного режима и левой колонки Markdown. Возвращает `true`, если текст изменился.
+// Одна прокручиваемая текстовая область с номерами строк и направляющими отступов.
+// Общая для обычного режима и левой колонки Markdown. Возвращает `true`, если текст изменился.
 fn text_area(
     ui: &mut egui::Ui,
     scroll_id: &str,
@@ -54,6 +54,14 @@ fn text_area(
                 .show(ui);
             if out.response.changed() {
                 changed = true;
+            }
+
+            // Запоминаем позицию курсора на экране: под ней рисуется панель автодополнения
+            if let Some(r) = out.state.cursor.char_range() {
+                let cur = out.galley.from_ccursor(r.primary);
+                let rect = out.galley.pos_from_cursor(&cur).translate(out.galley_pos.to_vec2());
+                let pos = egui::pos2(rect.min.x, rect.max.y + 2.0);
+                ui.ctx().data_mut(|d| d.insert_temp(p.id.with("cursor_pos"), pos));
             }
 
             // Контекстное меню (ПКМ)

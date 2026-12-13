@@ -37,6 +37,9 @@ impl Language {
 #[derive(Clone, Debug, Deserialize)]
 pub struct Loc {
     pub ready: String,
+    pub edit: String,
+    pub status_ln: String,
+    pub status_ch: String,
     pub well_done: String,
     pub settings_auto_save: String,
     pub settings_theme: String,
@@ -171,7 +174,9 @@ pub struct Loc {
     pub warning_start: String,
     pub git_branch_text: String,
     pub incoming_changes: String,
-    pub outgoing_changes: String
+    pub outgoing_changes: String,
+    pub start_btn_hover: String,
+    pub compil_hover: String
 }
 
 impl Loc {

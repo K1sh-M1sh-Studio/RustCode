@@ -48,6 +48,9 @@
   "view": "Вид",
   "sidebar": "Боковая панель",
   "terminal": "Терминал",
+  "edit": "Правка",
+  "status_ln": "Стр:",
+  "status_ch": "Симв:",
   "output": "Вывод",
   "start_bar": "Запуск",
   "start_btn": "Запустить (F5)",
@@ -67,7 +70,7 @@
   "about_text_2": "Идея взята с моих прошлых проектов на C++ и Python.",
   "about_text_3": "Поддерживает такие языки как: Python, C++, C#, Go и Rust",
   "unsaved": "Вы не сохранились!",
-  "unsaved_text": "Есть несохраненный скрипты. Сохранить и выйти?",
+  "unsaved_text": "Есть несохраненный скрипты. Сохранить и выйти? (Сохранить всё можно через Ctrl+Shift+S)",
   "save_unsaved_btn": "Сохранить всё",
   "unsave_unsaved_btn": "Выйти без сохранения",
   "cancel_btn": "Отмена",
@@ -113,9 +116,9 @@
   "save_button_an_file": "Сохранить",
   "open_file_button_an_file": "Открыть файл...",
   "error_autosave": "Ошибка сохранения: ",
-  "save_all": "Сохранить всё",
+  "save_all": "Сохранено всё",
   "ctx_undo": "Отменить",
-  "ctx_redo": "Повторить",
+  "ctx_redo": "Вернуть",
   "ctx_cut": "Вырезать",
   "ctx_copy": "Копировать",
   "ctx_paste": "Вставить",
@@ -134,5 +137,7 @@
   "warning_start": "Завершено с предупреждением",
   "git_branch_text": "Ветка Git",
   "incoming_changes": "Входящие изменения",
-  "outgoing_changes": "Исходящие изменения"
+  "outgoing_changes": "Исходящие изменения",
+  "start_btn_hover": "Запустите проект из редактора!",
+  "compil_hover": "Запустите компиляцию из редактора!"
 }

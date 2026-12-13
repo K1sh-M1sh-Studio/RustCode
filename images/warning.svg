@@ -28,7 +28,7 @@
      inkscape:document-units="px"
      inkscape:zoom="36.018252"
      inkscape:cx="4.095146"
-     inkscape:cy="7.9265369"
+     inkscape:cy="7.9265368"
      inkscape:window-width="1920"
      inkscape:window-height="1017"
      inkscape:window-x="-8"
@@ -42,7 +42,7 @@
      inkscape:groupmode="layer"
      id="layer1">
     <ellipse
-       style="fill:#ffffff;stroke-width:1"
+       style="fill:#e6e6e6;stroke-width:1"
        id="path1-8"
        cx="8.0138817"
        cy="7.9964528"
@@ -55,17 +55,5 @@
        cy="7.9820638"
        rx="7.3990264"
        ry="7.4545541" />
-    <text
-       xml:space="preserve"
-       style="font-size:19.8928px;writing-mode:lr-tb;direction:ltr;fill:#ffffff;stroke-width:1.65774"
-       x="3.5594714"
-       y="15.694968"
-       id="text1"
-       transform="scale(1.0626039,0.94108441)"><tspan
-         sodipodi:role="line"
-         id="tspan1"
-         x="3.5594714"
-         y="15.694968"
-         style="stroke-width:1.65774">!</tspan></text>
   </g>
 </svg>

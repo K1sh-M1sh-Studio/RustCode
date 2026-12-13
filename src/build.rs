@@ -6,6 +6,8 @@ fn main() {
         println!("cargo:rerun-if-changed=images/icon.ico");
         let mut res = winresource::WindowsResource::new();
         res.set_icon("images/icon.ico");
-        res.compile().expect("Не удалось вшить иконку");
+
+        res.set("FileDescription", "Легковесная IDE для повседневных задач. Не требует обучения");
+        res.set("LegalCopyright", "MIT");
     }
 }

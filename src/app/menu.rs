@@ -4,127 +4,205 @@
 //! Заголовок окна, верхнее меню и строка состояния.
 
 use super::*;
-use crate::version;
 
 impl App {
     pub(crate) fn ui_title_bar(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::top("title_bar")
-            .frame(egui::Frame::NONE.inner_margin(egui::Margin::symmetric(8, 4)).fill(ctx.style().visuals.widgets.noninteractive.bg_fill))
-            .show(ctx, |ui| {
-                let title_bar_rect = ui.max_rect();
-                let response = ui.interact(title_bar_rect, egui::Id::new("title_bar_drag"), Sense::click_and_drag());
+        let pal = vs_style::palette(self.dark);
+        let frame = egui::Frame::NONE.inner_margin(egui::Margin::symmetric(6, 2)).fill(pal.chrome);
+        egui::TopBottomPanel::top("title_bar").frame(frame).show(ctx, |ui| {
+            let title_bar_rect = ui.max_rect();
+            let response = ui.interact(title_bar_rect, egui::Id::new("title_bar_drag"), Sense::click_and_drag());
 
-                if response.drag_started() {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
-                }
-                if response.double_clicked() {
-                    let is_max = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!is_max));
-                }
+            if response.drag_started() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+            }
+            if response.double_clicked() {
+                let is_max = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!is_max));
+            }
 
-                ui.horizontal(|ui| {
-                    ui.add(egui::Image::new(egui::include_image!("../../images/icon.png")).max_size(vec2(16.0, 16.0)));
+            let project_name = self.root.as_ref().map(|p| name_of(p)).unwrap_or_else(|| "RustCode".to_string());
+            let title = if !self.trusted && self.root.is_some() {
+                format!("{} - {}", project_name, &self.loc.limited_mode)
+            } else {
+                project_name
+            };
+            ui.painter().text(
+                title_bar_rect.center(),
+                Align2::CENTER_CENTER,
+                title,
+                FontId::proportional(13.0),
+                pal.text,
+            );
 
-                    let project_name = self.root.as_ref().map(|p| name_of(p)).unwrap_or_else(|| self.loc.unnamed.clone());
-                    let title = if !self.trusted && self.root.is_some() {
-                        format!("RustCode >> Beta v.{}|| {} || {}", version::get_version(), project_name, &self.loc.limited_mode)
-                    } else if self.root.is_some() {
-                        format!("RustCode >> Beta v.{} || {}", version::get_version(), project_name)
-                    } else {
-                        format!("RustCode >> Beta v.{}", version::get_version()).to_string()
-                    };
+            ui.horizontal(|ui| {
+                // Возвращаем иконку приложения и верхнее меню
+                ui.add(egui::Image::new(egui::include_image!("../../images/icon.png")).max_size(vec2(16.0, 16.0)));
+                self.menu_bar(ui);
 
-                    ui.label(RichText::new(title).strong());
+                // Кнопки управления окном справа
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let icon_size = egui::vec2(10.0, 10.0);
 
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let icon_size = egui::vec2(10.0, 10.0);
+                    ui.add_space(6.0);
+                    ui.spacing_mut().item_spacing.x = 6.0;
 
-                        // Кнопка закрытия
-                        let close_btn = egui::ImageButton::new(
-                            egui::Image::new(egui::include_image!("../../images/close.png")).fit_to_exact_size(icon_size)
-                            .tint(ui.visuals().text_color())
-                        );
-                        if ui.add(close_btn).clicked() {
-                            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                        }
-
-                        // Кнопка разворачивания
-                        let max_btn = egui::ImageButton::new(
-                            egui::Image::new(egui::include_image!("../../images/maximize.png")).fit_to_exact_size(icon_size)
-                            .tint(ui.visuals().text_color())
-                        );
-                        if ui.add(max_btn).clicked() {
-                            let is_max = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
-                            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!is_max));
-                        }
-
-                        // Кнопка сворачивания
-                        let min_btn = egui::ImageButton::new(
-                            egui::Image::new(egui::include_image!("../../images/minimize.png")).fit_to_exact_size(icon_size)
-                            .tint(ui.visuals().text_color())
-                        );
-                        if ui.add(min_btn).clicked() {
-                            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
-                        }
-                    });
-                });
-            });
-    }
-
-    pub(crate) fn ui_menu(&mut self, ctx: &egui::Context) {
-        let loc = self.loc.clone();
-        egui::TopBottomPanel::top("menu").show(ctx, |ui| {
-            egui::menu::bar(ui, |ui| {
-                ui.menu_button(&loc.file, |ui| {
-                    if ui.button(&self.loc.new_file).clicked() {
-                        let uid = self.next_uid;
-                        self.next_uid += 1;
-                        self.tabs.push(Tab::new(uid, None, "untitled".into(), String::new(), "txt".into(), !self.trusted));
-                        self.active = self.tabs.len() - 1;
-                        ui.close_menu();
+                    // Кнопка закрытия
+                    let close_btn = egui::ImageButton::new(
+                        egui::Image::new(egui::include_image!("../../images/close.png"))
+                            .fit_to_exact_size(icon_size)
+                            .tint(ui.visuals().text_color()),
+                    );
+                    if ui.add(close_btn).clicked() {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                     }
-                    if ui.button(&self.loc.open_file_button_an_file).clicked() {
-                        if let Some(p) = rfd::FileDialog::new().pick_file() { self.open_file(p); }
-                        ui.close_menu();
+
+                    // Кнопка разворачивания
+                    let max_btn = egui::ImageButton::new(
+                        egui::Image::new(egui::include_image!("../../images/maximize.png"))
+                            .fit_to_exact_size(icon_size)
+                            .tint(ui.visuals().text_color()),
+                    );
+                    if ui.add(max_btn).clicked() {
+                        let is_max = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!is_max));
                     }
-                    if ui.button(&self.loc.open_folder).clicked() {
-                        if let Some(p) = rfd::FileDialog::new().pick_folder() { self.set_root(p); }
-                        ui.close_menu();
+
+                    // Кнопка сворачивания
+                    let min_btn = egui::ImageButton::new(
+                        egui::Image::new(egui::include_image!("../../images/minimize.png"))
+                            .fit_to_exact_size(icon_size)
+                            .tint(ui.visuals().text_color()),
+                    );
+                    if ui.add(min_btn).clicked() {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
                     }
-                    if ui.button(&self.loc.save_button_an_file).clicked() { self.save_tab(self.active); ui.close_menu(); }
-                    if ui.button(&self.loc.save_all).clicked() { self.save_all_tabs(); ui.close_menu(); }
-                    ui.separator();
-                    if ui.button(&self.loc.btn_settings).clicked() { self.show_settings = true; ui.close_menu(); }
-                    if ui.button(&self.loc.btn_store).clicked() { self.show_plugins = true; ui.close_menu(); }
-                });
-                ui.menu_button(&self.loc.view, |ui| {
-                    if ui.button(&loc.sidebar).clicked() { self.show_side = !self.show_side; ui.close_menu(); }
-                    if ui.button(&self.loc.terminal).clicked() { self.show_terminal = !self.show_terminal; ui.close_menu(); }
-                    if ui.button(&self.loc.output).clicked() { self.show_output = !self.show_output; ui.close_menu(); }
-                });
-                ui.menu_button(&loc.start_bar, |ui| {
-                    if ui.button(&self.loc.start_btn).clicked() {
-                        let run_cmd = self.project.run_command.clone().unwrap_or_default();
-                        self.run_command(&run_cmd, false);
-                        ui.close_menu();
-                    }
-                    if ui.button(&self.loc.compil).clicked() {
-                        let build_cmd = self.project.build_command.clone().unwrap_or_default();
-                        self.run_command(&build_cmd, true);
-                        ui.close_menu();
-                    }
-                });
-                ui.menu_button(&self.loc.reference, |ui| {
-                    if ui.button(&self.loc.about).clicked() { self.show_about = true; ui.close_menu(); }
-                    if ui.button("GitHub (F8)").clicked() { self.show_github = true; ui.close_menu(); }
-                    if ui.button(&self.loc.report_a_bug).clicked() { self.show_issues = true; ui.close_menu(); }
                 });
             });
         });
     }
 
+    fn menu_bar(&mut self, ui: &mut egui::Ui) {
+        let loc = self.loc.clone();
+        egui::menu::bar(ui, |ui| {
+            ui.menu_button(&loc.file, |ui| {
+                if ui.button(&self.loc.new_file).clicked() {
+                    let uid = self.next_uid;
+                    self.next_uid += 1;
+                    self.tabs.push(Tab::new(uid, None, "untitled".into(), String::new(), "txt".into(), !self.trusted));
+                    self.active = self.tabs.len() - 1;
+                    ui.close_menu();
+                }
+                if ui.button(&self.loc.open_file_button_an_file).clicked() {
+                    if let Some(p) = rfd::FileDialog::new().pick_file() { self.open_file(p); }
+                    ui.close_menu();
+                }
+                if ui.button(&self.loc.open_folder).clicked() {
+                    if let Some(p) = rfd::FileDialog::new().pick_folder() { self.set_root(p); }
+                    ui.close_menu();
+                }
+                if ui.button(&self.loc.save_button_an_file).clicked() { self.save_tab(self.active); ui.close_menu(); }
+                if ui.button(&self.loc.save_all).clicked() { self.save_all_tabs(); ui.close_menu(); }
+                ui.separator();
+                if ui.button(&self.loc.btn_settings).clicked() { self.show_settings = true; ui.close_menu(); }
+                if ui.button(&self.loc.btn_store).clicked() { self.show_plugins = true; ui.close_menu(); }
+            });
+            ui.menu_button(&loc.edit, |ui| {
+                let has_tab = !self.tabs.is_empty();
+                if ui.add_enabled(has_tab, egui::Button::new(&loc.ctx_undo)).clicked() {
+                    self.pending_undo = Some(false);
+                    ui.close_menu();
+                }
+                if ui.add_enabled(has_tab, egui::Button::new(&loc.ctx_redo)).clicked() {
+                    self.pending_undo = Some(true);
+                    ui.close_menu();
+                }
+                ui.separator();
+                if ui.add_enabled(has_tab, egui::Button::new(&loc.ctx_find)).clicked() {
+                    self.show_find = true;
+                    self.focus_find = true;
+                    ui.close_menu();
+                }
+                if ui.add_enabled(has_tab, egui::Button::new(&loc.ctx_go_to_line)).clicked() {
+                    self.show_goto = true;
+                    self.focus_goto = true;
+                    ui.close_menu();
+                }
+            });
+            ui.menu_button(&self.loc.view, |ui| {
+                if ui.button(&loc.sidebar).clicked() { self.show_side = !self.show_side; ui.close_menu(); }
+                if ui.button(&self.loc.terminal).clicked() { self.show_terminal = !self.show_terminal; ui.close_menu(); }
+                if ui.button(&self.loc.output).clicked() { self.show_output = !self.show_output; ui.close_menu(); }
+            });
+            ui.menu_button(&loc.start_bar, |ui| {
+                if ui.button(&self.loc.start_btn).clicked() {
+                    let run_cmd = self.project.run_command.clone().unwrap_or_default();
+                    self.run_command(&run_cmd, false);
+                    ui.close_menu();
+                }
+                if ui.button(&self.loc.compil).clicked() {
+                    let build_cmd = self.project.build_command.clone().unwrap_or_default();
+                    self.run_command(&build_cmd, true);
+                    ui.close_menu();
+                }
+            });
+            ui.menu_button(&self.loc.reference, |ui| {
+                if ui.button(&self.loc.about).clicked() { self.show_about = true; ui.close_menu(); }
+                if ui.button("GitHub (F8)").clicked() { self.show_github = true; ui.close_menu(); }
+                if ui.button(&self.loc.report_a_bug).clicked() { self.show_issues = true; ui.close_menu(); }
+            });
+        });
+    }
+
+    /// Панель инструментов под меню: отмена/повтор, сохранение, запуск и сборка.
+    pub(crate) fn ui_toolbar(&mut self, ctx: &egui::Context) {
+        let pal = vs_style::palette(self.dark);
+        let frame = egui::Frame::NONE
+            .inner_margin(egui::Margin::symmetric(6, 2))
+            .fill(pal.chrome)
+            .stroke(egui::Stroke::new(1.0_f32, pal.border));
+        egui::TopBottomPanel::top("toolbar").frame(frame).show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                let has_tab = !self.tabs.is_empty();
+                if ui.add_enabled(has_tab, egui::Button::new(&self.loc.ctx_undo)).clicked() {
+                    self.pending_undo = Some(false);
+                }
+                if ui.add_enabled(has_tab, egui::Button::new(&self.loc.ctx_redo)).clicked() {
+                    self.pending_undo = Some(true);
+                }
+                ui.separator();
+                if ui.add_enabled(has_tab, egui::Button::new(&self.loc.save_button_an_file)).clicked() {
+                    self.save_tab(self.active);
+                }
+                if ui.add_enabled(has_tab, egui::Button::new(&self.loc.save_all)).clicked() {
+                    self.save_all_tabs();
+                }
+                ui.separator();
+                let run = egui::Button::new(RichText::new(format!("▶ {}", self.loc.start_btn)).color(pal.run_green));
+                if ui.add(run).on_hover_text(&self.loc.start_btn_hover).clicked() {
+                    let run_cmd = self.project.run_command.clone().unwrap_or_default();
+                    self.run_command(&run_cmd, false);
+                }
+                if ui.button(&self.loc.compil).on_hover_text(&self.loc.compil_hover).clicked() {
+                    let build_cmd = self.project.build_command.clone().unwrap_or_default();
+                    self.run_command(&build_cmd, true);
+                }
+            });
+        });
+    }
+
     pub(crate) fn ui_status(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::bottom("status").show(ctx, |ui| {
+        let pal = vs_style::palette(self.dark);
+        let frame = egui::Frame::NONE.inner_margin(egui::Margin::symmetric(8, 2)).fill(pal.status_bg);
+        egui::TopBottomPanel::bottom("status").frame(frame).show(ctx, |ui| {
+            // Светлый текст и подсветка при наведении на цветной полосе
+            {
+                let v = ui.visuals_mut();
+                v.override_text_color = Some(pal.status_text);
+                v.widgets.hovered.weak_bg_fill = Color32::from_white_alpha(40);
+                v.widgets.active.weak_bg_fill = Color32::from_white_alpha(70);
+                v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, Color32::from_white_alpha(90));
+            }
             ui.horizontal(|ui| {
                 if !self.trusted && self.root.is_some() {
                     if ui.button(RichText::new(&self.loc.limited_mode).color(Color32::from_rgb(230, 160, 60))).clicked() {
@@ -185,7 +263,7 @@ impl App {
                             egui::Image::new(egui::include_image!("../../images/warning.png"))
                                 .fit_to_exact_size(egui::vec2(16.0, 16.0)),
                         );
-                        ui.colored_label(Color32::ORANGE, format!("{warnings} warn"));
+                        ui.colored_label(Color32::from_rgb(255, 214, 102), format!("{warnings} warn"));
                     }
 
                     if errors == 0 && warnings == 0 {
@@ -193,7 +271,7 @@ impl App {
                             egui::Image::new(egui::include_image!("../../images/done.png"))
                                 .fit_to_exact_size(egui::vec2(16.0, 16.0)),
                         );
-                        ui.colored_label(Color32::from_rgb(46, 139, 87), &self.loc.well_done);
+                        ui.colored_label(pal.status_text, &self.loc.well_done);
                     }
                 }
 
@@ -208,6 +286,19 @@ impl App {
                         }
 
                     ui.label(format!("{ind}   UTF-8"));
+
+                    // Строка и столбец курсора
+                    if let Some(tab) = self.tabs.get(self.active) {
+                        if tab.text.len() < 2_000_000 {
+                            let id = egui::Id::new(("editor", tab.uid));
+                            if let Some((a, _)) = cursor_range(ctx, id) {
+                                let before = &tab.text[..byte_idx(&tab.text, a)];
+                                let ln = before.bytes().filter(|b| *b == b'\n').count() + 1;
+                                let col = before.rsplit('\n').next().map(|l| l.chars().count()).unwrap_or(0) + 1;
+                                ui.label(format!("{} {ln}   {} {col}", self.loc.status_ln, self.loc.status_ch));
+                            }
+                        }
+                    }
                 });
             });
         });

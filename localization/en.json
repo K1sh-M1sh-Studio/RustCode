@@ -48,6 +48,9 @@
   "view": "View",
   "sidebar": "Slidebar",
   "terminal": "Terminal",
+  "edit": "Edit",
+  "status_ln": "Ln:",
+  "status_ch": "Ch:",
   "output": "Output",
   "start_bar": "Launch",
   "start_btn": "Launch (F5)",
@@ -67,7 +70,7 @@
   "about_text_2": "The idea is based on my past projects in C++ and Python.",
   "about_text_3": "Supports languages such as: Python, C++, C#, Go, and Rust.",
   "unsaved": "You haven’t saved!",
-  "unsaved_text": "There are unsaved scripts. Save and exit?",
+  "unsaved_text": "There are unsaved scripts. Save and exit? (You can save everything using Ctrl+Shift+S)",
   "save_unsaved_btn": "Save everything",
   "unsave_unsaved_btn": "Exit without saving",
   "cancel_btn": "Cancel",
@@ -134,5 +137,7 @@
   "warning_start": "Complited with Warnings",
   "git_branch_text": "Git Branch",
   "incoming_changes": "Incoming Changes",
-  "outgoing_changes": "Outgoing Changes"
+  "outgoing_changes": "Outgoing Changes",
+  "start_btn_hover": "Launch the project from the editor!",
+  "compil_hover": "Run the compilation from the editor!"
 }

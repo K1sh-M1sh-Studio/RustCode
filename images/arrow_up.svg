@@ -27,8 +27,8 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="px"
      inkscape:zoom="25.46875"
-     inkscape:cx="8.5791411"
-     inkscape:cy="8.9717791"
+     inkscape:cx="3.6319018"
+     inkscape:cy="8.1472393"
      inkscape:window-width="1920"
      inkscape:window-height="1017"
      inkscape:window-x="-8"
@@ -42,31 +42,31 @@
      inkscape:groupmode="layer"
      id="layer1">
     <rect
-       style="fill:#999999;stroke-width:0.504433"
+       style="fill:#999999;stroke-width:0.558112"
        id="rect1"
-       width="1.7742428"
-       height="14.735393"
-       x="-9.1536951"
-       y="-15.345744"
-       ry="0.25299442"
-       transform="rotate(179.85633)" />
+       width="2.1151223"
+       height="15.131261"
+       x="-9.346941"
+       y="-15.578734"
+       ry="0.25979117"
+       transform="rotate(179.98473)" />
     <rect
-       style="fill:#999999;stroke-width:0.407315"
-       id="rect1-2"
-       width="1.8814617"
-       height="9.0601873"
-       x="-7.948494"
-       y="-13.409316"
-       ry="0.15555587"
-       transform="matrix(-0.90538243,0.42459706,-0.43042936,-0.90262427,0,0)" />
+       style="fill:#999999;stroke-width:0.408408"
+       id="rect1-8"
+       width="2.1151226"
+       height="8.1025467"
+       x="-6.4257226"
+       y="-14.698918"
+       ry="0.13911398"
+       transform="rotate(136.85885)" />
     <rect
-       style="fill:#999999;stroke-width:0.416019"
-       id="rect1-2-2"
-       width="1.9743539"
-       height="9.0068598"
-       x="-9.1698313"
-       y="-4.0426092"
-       ry="0.15464027"
-       transform="matrix(-0.71850685,-0.69551988,0.46204164,-0.88685823,0,0)" />
+       style="fill:#999999;stroke-width:0.408408"
+       id="rect1-8-1"
+       width="2.1151226"
+       height="8.1025467"
+       x="-7.6279125"
+       y="-3.036618"
+       ry="0.13911398"
+       transform="rotate(-134.41623)" />
   </g>
 </svg>
