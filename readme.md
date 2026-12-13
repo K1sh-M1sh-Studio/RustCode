@@ -1,4 +1,9 @@
 # RustCode
+![GitHub Release](https://img.shields.io/github/v/release/K1sh-M1sh-Studio/RustCode)
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/K1sh-M1sh-Studio/RustCode/build.yml)
+![GitHub Issues by label](https://img.shields.io/github/issues/K1sh-M1sh-Studio/RustCode/bug)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/K1sh-M1sh-Studio/RustCode/total)
+![Rust](https://img.shields.io/badge/Language-Rust-green)
 
 <img src="images/Banner.png">
 
