@@ -51,11 +51,11 @@ impl App {
         if ctx.input_mut(|i| i.consume_key(cs, Key::G)) { self.show_side = true; self.side = Side::Git; }
         if ctx.input_mut(|i| i.consume_key(cs, Key::E)) { self.show_side = true; self.side = Side::Explorer; }
         if ctx.input_mut(|i| i.consume_key(cs, Key::O)) {
-            if let Some(p) = rfd::FileDialog::new().pick_folder() { self.set_root(p); }
+            self.pick_open_folder();
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::S)) { self.save_tab(self.active); }
         if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::O)) {
-            if let Some(p) = rfd::FileDialog::new().pick_file() { self.open_file(p); }
+            self.pick_open_file();
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::W)) { self.request_close(self.active); }
         if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::B)) { self.show_side = !self.show_side; }

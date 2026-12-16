@@ -1,5 +1,21 @@
 {
   "ready": "Ready",
+  "load_settings": "Settings and language",
+  "load_themes": "Color themes",
+  "load_syntax": "Syntax highlighting",
+  "load_project": "Last project and tabs",
+  "pick_file_title": "Choose a file",
+  "pick_folder_title": "Choose a folder",
+  "pick_save_title": "Save as",
+  "pick_choose_folder": "Choose this folder",
+  "pick_up": "Up",
+  "pick_home": "Projects",
+  "pick_storage": "Device storage",
+  "pick_file_name": "File name:",
+  "pick_save": "Save",
+  "pick_cancel": "Cancel",
+  "pick_empty": "Folder is empty",
+  "pick_error": "No access:",
   "well_done": "Well Done!",
   "settings_auto_save": "Auto Save",
   "settings_theme": "Theme",
@@ -117,6 +133,7 @@
   "open_file_button_an_file": "Open file...",
   "error_autosave": "Error to save: ",
   "save_all": "Save All",
+  "save_all_button": "Save All",
   "ctx_undo": "Undo",
   "ctx_redo": "Redo",
   "ctx_cut": "Cut",
@@ -139,5 +156,8 @@
   "incoming_changes": "Incoming Changes",
   "outgoing_changes": "Outgoing Changes",
   "start_btn_hover": "Launch the project from the editor!",
-  "compil_hover": "Run the compilation from the editor!"
+  "compil_hover": "Run the compilation from the editor!",
+  "idea_button": "Do you have an idea?",
+  "idea_hover": "Your idea is worth implementing! Talk about them!",
+  "known_bugs": "Known Bugs"
 }

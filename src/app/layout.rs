@@ -9,7 +9,8 @@ use super::*;
 impl App {
     pub(crate) fn ui_sidebar(&mut self, ctx: &egui::Context) {
         if !self.show_side { return; }
-        egui::SidePanel::left("side").resizable(true).default_width(270.0).show(ctx, |ui| {
+        let side_w = if platform::IS_ANDROID { (ctx.screen_rect().width() * 0.85).min(420.0) } else { 270.0 };
+        egui::SidePanel::left("side").resizable(true).default_width(side_w).show(ctx, |ui| {
             let n = match &self.git {
                 Some(git::Status::Repo(s)) => s.files.len(),
                 _ => 0,
@@ -99,12 +100,15 @@ impl App {
             ui.label(&self.loc.welcome_cap);
             ui.add_space(10.0);
             if ui.button(&self.loc.open_folder).clicked() {
-                if let Some(p) = rfd::FileDialog::new().pick_folder() { self.set_root(p); }
+                self.pick_open_folder();
             }
             if ui.button(&self.loc.open_file_button_an_file).clicked() {
-                if let Some(p) = rfd::FileDialog::new().pick_file() { self.open_file(p); }
+                self.pick_open_file();
             }
             if ui.button(&self.loc.report_a_bug_btn_down).clicked() {
+                self.show_issues = true; ui.close_menu();
+            }
+            if ui.button(&self.loc.idea_button).clicked() {
                 self.show_issues = true; ui.close_menu();
             }
             ui.add_space(16.0);

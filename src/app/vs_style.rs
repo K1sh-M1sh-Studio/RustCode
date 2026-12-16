@@ -107,6 +107,9 @@ pub fn apply(ctx: &egui::Context, dark: bool) {
     ctx.style_mut(|s| {
         s.visuals = v;
         s.animation_time = 0.1;
+        if crate::platform::IS_ANDROID {
+            crate::platform::touch_style(s);
+        }
     });
 }
 

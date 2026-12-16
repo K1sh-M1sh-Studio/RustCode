@@ -26,9 +26,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="px"
-     inkscape:zoom="32"
-     inkscape:cx="10.515625"
-     inkscape:cy="7.046875"
+     inkscape:zoom="22.627417"
+     inkscape:cx="12.020815"
+     inkscape:cy="5.9883106"
      inkscape:window-width="1920"
      inkscape:window-height="1017"
      inkscape:window-x="-8"
@@ -42,20 +42,48 @@
      inkscape:groupmode="layer"
      id="layer1">
     <rect
-       style="fill:#808080;stroke-width:1.12644"
-       id="rect2"
-       width="15.9782"
-       height="15.986677"
-       x="0.027763721"
-       y="0.016514236"
-       ry="0.86458552" />
+       style="fill:#848484;fill-opacity:1;stroke-width:2.242"
+       id="rect6"
+       width="0.9375"
+       height="6.28125"
+       x="0.0078125"
+       y="9.671875"
+       ry="0.46875" />
     <rect
-       style="fill:#b3b3b3;stroke-width:1.10472"
-       id="rect3"
-       width="15.081857"
-       height="14.998448"
-       x="0.55307764"
-       y="0.50926447"
-       ry="0.85510951" />
+       style="fill:#848484;fill-opacity:1;stroke-width:2.242"
+       id="rect6-8"
+       width="0.9375"
+       height="6.28125"
+       x="-15.967101"
+       y="0.10699052"
+       ry="0.46875"
+       transform="rotate(-89.691286)" />
+    <rect
+       style="fill:#848484;fill-opacity:1;stroke-width:2.242"
+       id="rect6-1"
+       width="0.9375"
+       height="6.28125"
+       x="-15.991438"
+       y="-6.3731408"
+       ry="0.46875"
+       transform="rotate(179.77637)" />
+    <rect
+       style="fill:#848484;fill-opacity:1;stroke-width:2.242"
+       id="rect6-8-7"
+       width="0.9375"
+       height="6.28125"
+       x="-0.0085226605"
+       y="-15.978479"
+       ry="0.46875"
+       transform="rotate(90.085085)" />
+    <rect
+       style="fill:#848484;fill-opacity:1;stroke-width:3.38125"
+       id="rect7"
+       width="1.3947335"
+       height="20.191912"
+       x="10.938822"
+       y="-12.420345"
+       ry="0.74053466"
+       transform="matrix(0.54861605,0.83607442,-0.70605064,0.70816134,0,0)" />
   </g>
 </svg>

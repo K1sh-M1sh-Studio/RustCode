@@ -9,6 +9,7 @@ mod commands;
 mod dialogs;
 mod editor_view;
 mod explorer;
+mod fs_picker;
 mod files;
 mod git_ops;
 mod git_panel;
@@ -17,6 +18,7 @@ mod menu;
 mod settings_dialog;
 mod shortcuts;
 mod terminal_panel;
+mod startup;
 mod vs_style;
 mod workspace;
 
@@ -24,7 +26,7 @@ use crate::editor::Autocomplete;
 use crate::i18n::{Language, Loc};
 use crate::settings::{ProjectSettings, SessionData, Settings, TrustStore};
 use crate::util::*;
-use crate::{git, highlight, settings, terminal};
+use crate::{git, highlight, platform, settings, terminal};
 use eframe::egui::text::{CCursor, CCursorRange, LayoutJob};
 use std::collections::hash_map::DefaultHasher;
 use std::collections::HashMap;
@@ -175,12 +177,18 @@ pub(crate) struct App {
     show_issues: bool,
     show_plugins: bool,
     show_output: bool,
+    show_known_bugs: bool,
     output_log: String,
 
     all_suggestions: Vec<String>,
     autocomplete: Autocomplete,
     pending_undo: Option<bool>,
     ime_composing: bool,
+
+    /// Экран загрузки: пока тяжёлая инициализация идёт в отдельном потоке
+    loading: Option<startup::Loading>,
+    startup_arg: Option<PathBuf>,
+    picker: Option<fs_picker::FsPicker>,
 
     show_find: bool,
     focus_find: bool,
@@ -204,13 +212,6 @@ impl App {
     pub(crate) fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let user: Settings = settings::load_json(&settings::user_settings_path());
         let loc = Loc::load(user.language);
-        let themes = ThemeSet::load_defaults();
-        let mut sb = SyntaxSet::load_defaults_newlines().into_builder();
-        let extra = settings::config_dir().join("syntaxes");
-        if extra.is_dir() {
-            let _ = sb.add_from_folder(&extra, true);
-        }
-
         egui_extras::install_image_loaders(&cc.egui_ctx);
 
         // В debug-сборке egui рисует оранжевые линии у элементов, не выровненных по пикселям
@@ -219,7 +220,7 @@ impl App {
         cc.egui_ctx.all_styles_mut(|s| s.debug.show_unaligned = false);
 
         let (tx, rx) = channel();
-        let mut app = Self {
+        let app = Self {
             eff: user.clone(),
             status: loc.ready.clone(),
             loc,
@@ -240,9 +241,10 @@ impl App {
             confirm_close: None,
             confirm_exit: false,
             new_entry: None,
-            ss: sb.build(),
-            themes,
-            show_side: true,
+            // Темы и синтаксисы загружаются в фоновом потоке (см. startup.rs)
+            ss: SyntaxSet::default(),
+            themes: ThemeSet::default(),
+            show_side: !platform::IS_ANDROID,
             side: Side::Explorer,
             dir_cache: HashMap::new(),
             git: None,
@@ -268,12 +270,16 @@ impl App {
             show_issues: false,
             show_plugins: false,
             show_output: false,
+            show_known_bugs: false,
             output_log: String::new(),
 
             all_suggestions: Vec::new(),
             autocomplete: Autocomplete::default(),
             pending_undo: None,
             ime_composing: false,
+            loading: Some(startup::start_loading(&cc.egui_ctx)),
+            startup_arg: None,
+            picker: None,
 
             show_find: false,
             focus_find: false,
@@ -291,28 +297,7 @@ impl App {
             md_cache: egui_commonmark::CommonMarkCache::default(),
         };
 
-        if let Some(root) = app.session.root.clone() {
-            if root.exists() {
-                app.set_root(root);
-                let tabs_to_open = app.session.tabs.clone();
-                for tab_path in tabs_to_open {
-                    app.open_file(tab_path);
-                }
-                // Восстанавливаем курсор и прокрутку для каждой открытой вкладки
-                for tab in &mut app.tabs {
-                    if let Some(p) = &tab.path {
-                        let key = p.to_string_lossy().to_string();
-                        tab.pending_cursor = app.session.cursors.get(&key).copied();
-                        tab.pending_scroll = app.session.scrolls.get(&key).map(|&[x, y]| vec2(x, y));
-                    }
-                }
-                if app.session.active < app.tabs.len() {
-                    app.active = app.session.active;
-                }
-            }
-        }
         app
-
     }
 }
 
@@ -344,6 +329,16 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.pump();
         self.apply_theme(ctx);
+
+        // Пока фоновый поток грузит темы и синтаксисы, показываем экран загрузки
+        if self.loading.is_some() {
+            self.poll_loading(ctx);
+            if self.loading.is_some() {
+                self.ui_loading(ctx);
+                return;
+            }
+        }
+
         self.shortcuts(ctx);
         self.autosave();
         self.poll_git(ctx);
@@ -371,6 +366,8 @@ impl eframe::App for App {
         self.ui_tabs(ctx);
         self.ui_central(ctx);
         self.ui_dialogs(ctx);
+        self.ui_picker(ctx);
+        platform::sync_soft_keyboard(ctx);
 
         ctx.request_repaint_after(Duration::from_secs(1));
 

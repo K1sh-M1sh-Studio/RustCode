@@ -9,20 +9,35 @@ repository = "https://github.com/K1sh-M1sh-Studio/RustCode"
 license = "MIT"
 build = "src/build.rs"
 
+[lib]
+name = "rustcode"
+# cdylib нужен для Android (librustcode.so), rlib - для обычной программы
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 open = "5"
 eframe = "0.31"
 egui_extras = { version = "0.31", features = ["image"] }
-image = { version = "0.25", features = ["png"] }
+image = { version = "0.25", features = ["png", "jpeg"] }
 syntect = { version = "5", default-features = false, features = ["default-fancy"] }
-rfd = "0.15"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-portable-pty = "0.8"
 vt100 = "0.18"
 sys-locale = "0.3"
 egui_commonmark = "0.20"
+
+# Только ПК: системные диалоги, терминал, буфер обмена
+[target.'cfg(not(target_os = "android"))'.dependencies]
+rfd = "0.15"
+portable-pty = "0.8"
 arboard = { version = "3", default-features = false }
+
+# Только Android
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "0.31", features = ["android-native-activity"] }
+android-activity = { version = "0.6", features = ["native-activity"] }
+android_logger = "0.14"
+log = "0.4"
 
 [build-dependencies]
 winresource = "0.1"
@@ -31,3 +46,37 @@ winresource = "0.1"
 opt-level = 3
 lto = "thin"
 codegen-units = 4
+
+# ───── Сборка APK: cargo apk build --release --lib (см. android/README_ANDROID.md)
+[package.metadata.android]
+package = "ru.k1shm1sh.rustcode"
+apk_name = "RustCode"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 34
+
+[package.metadata.android.application]
+label = "RustCode"
+
+[package.metadata.android.application.activity]
+config_changes = "orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+launch_mode = "singleTask"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.READ_EXTERNAL_STORAGE"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.WRITE_EXTERNAL_STORAGE"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.MANAGE_EXTERNAL_STORAGE"
+
+# Release-сборка подписывается отладочным ключом (для своих устройств этого достаточно)
+[package.metadata.android.signing.release]
+path = "android/debug.keystore"
+keystore_password = "android"

@@ -1,5 +1,21 @@
 {
   "ready": "Готово",
+  "load_settings": "Настройки и язык интерфейса",
+  "load_themes": "Темы оформления",
+  "load_syntax": "Подсветка синтаксиса",
+  "load_project": "Последний проект и вкладки",
+  "pick_file_title": "Выбор файла",
+  "pick_folder_title": "Выбор папки",
+  "pick_save_title": "Сохранить как",
+  "pick_choose_folder": "Выбрать эту папку",
+  "pick_up": "Вверх",
+  "pick_home": "Проекты",
+  "pick_storage": "Память устройства",
+  "pick_file_name": "Имя файла:",
+  "pick_save": "Сохранить",
+  "pick_cancel": "Отмена",
+  "pick_empty": "Папка пуста",
+  "pick_error": "Нет доступа:",
   "well_done": "Отличная работа",
   "settings_auto_save": "Автосохранение",
   "settings_theme": "Тема",
@@ -117,6 +133,7 @@
   "open_file_button_an_file": "Открыть файл...",
   "error_autosave": "Ошибка сохранения: ",
   "save_all": "Сохранено всё",
+  "save_all_button": "Сохранить всё",
   "ctx_undo": "Отменить",
   "ctx_redo": "Вернуть",
   "ctx_cut": "Вырезать",
@@ -134,10 +151,13 @@
   "update_btn_hover": "Обновить древо файлов",
   "report_a_bug_btn_down": "Заметили баг?",
   "qa_engineer": "Сообщили о баге? Ну... ты теперь QA-инженер!",
-  "warning_start": "Завершено с предупреждением",
+  "warning_start": "Завершено с предупреждением (-ями)",
   "git_branch_text": "Ветка Git",
   "incoming_changes": "Входящие изменения",
   "outgoing_changes": "Исходящие изменения",
   "start_btn_hover": "Запустите проект из редактора!",
-  "compil_hover": "Запустите компиляцию из редактора!"
+  "compil_hover": "Запустите компиляцию из редактора!",
+  "idea_button": "Есть идеи?",
+  "idea_hover": "Ваши идеи стоят реальизации! Говорите о них!",
+  "known_bugs": "Известные баги"
 }

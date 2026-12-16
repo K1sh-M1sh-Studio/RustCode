@@ -37,6 +37,22 @@ impl Language {
 #[derive(Clone, Debug, Deserialize)]
 pub struct Loc {
     pub ready: String,
+    pub load_settings: String,
+    pub load_themes: String,
+    pub load_syntax: String,
+    pub load_project: String,
+    pub pick_file_title: String,
+    pub pick_folder_title: String,
+    pub pick_save_title: String,
+    pub pick_choose_folder: String,
+    pub pick_up: String,
+    pub pick_home: String,
+    pub pick_storage: String,
+    pub pick_file_name: String,
+    pub pick_save: String,
+    pub pick_cancel: String,
+    pub pick_empty: String,
+    pub pick_error: String,
     pub edit: String,
     pub status_ln: String,
     pub status_ch: String,
@@ -153,6 +169,7 @@ pub struct Loc {
     pub save_button_an_file: String,
     pub open_file_button_an_file: String,
     pub save_all: String,
+    pub save_all_button: String,
     pub error_autosave: String,
     pub ctx_undo: String,
     pub ctx_redo: String,
@@ -176,7 +193,10 @@ pub struct Loc {
     pub incoming_changes: String,
     pub outgoing_changes: String,
     pub start_btn_hover: String,
-    pub compil_hover: String
+    pub compil_hover: String,
+    pub idea_button: String,
+    pub idea_hover: String,
+    pub known_bugs: String
 }
 
 impl Loc {

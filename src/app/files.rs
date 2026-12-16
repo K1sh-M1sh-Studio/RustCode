@@ -13,7 +13,7 @@ impl App {
             return;
         }
         if let Ok(md) = std::fs::metadata(&path) {
-            if md.len() > 20 * 1024 * 1024 {
+            if md.len() > platform::MAX_FILE_BYTES {
                 self.status = self.loc.big_file_error.clone();
                 return;
             }
@@ -73,13 +73,22 @@ impl App {
             return;
         }
         if tab.path.is_none() {
-            match rfd::FileDialog::new().save_file() {
-                Some(p) => {
-                    tab.ext = ext_of(&p);
-                    tab.title = name_of(&p);
-                    tab.path = Some(p);
+            #[cfg(not(target_os = "android"))]
+            {
+                match rfd::FileDialog::new().save_file() {
+                    Some(p) => {
+                        tab.ext = ext_of(&p);
+                        tab.title = name_of(&p);
+                        tab.path = Some(p);
+                    }
+                    None => return,
                 }
-                None => return,
+            }
+            // На Android имя файла выбирается в собственном диалоге, после него сохранение вызовется снова
+            #[cfg(target_os = "android")]
+            {
+                self.pick_save_file(idx);
+                return;
             }
         }
         if self.eff.trim_trailing_whitespace {

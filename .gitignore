@@ -8,3 +8,5 @@ target/
 *.7z
 *.rar
 .vs/
+*.keystore
+secret_rustore.txt

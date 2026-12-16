@@ -158,7 +158,7 @@ impl App {
             if *gkey == k {
                 if let Some(g) = galley.as_ref() { return g.clone(); }
             }
-            let mut job = if t.len() > 1_500_000 {
+            let mut job = if t.len() > platform::MAX_HIGHLIGHT_BYTES {
                 let mut j = LayoutJob::default();
                 j.append(t, 0.0, TextFormat { font_id: font.clone(), color: fg, ..Default::default() });
                 j

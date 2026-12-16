@@ -8,7 +8,11 @@ use super::*;
 impl App {
     pub(crate) fn ui_title_bar(&mut self, ctx: &egui::Context) {
         let pal = vs_style::palette(self.dark);
-        let frame = egui::Frame::NONE.inner_margin(egui::Margin::symmetric(6, 2)).fill(pal.chrome);
+        // На телефоне оставляем место под системную строку состояния
+        let top: i8 = if platform::IS_ANDROID { 28 } else { 2 };
+        let frame = egui::Frame::NONE
+            .inner_margin(egui::Margin { left: 6, right: 6, top, bottom: 2 })
+            .fill(pal.chrome);
         egui::TopBottomPanel::top("title_bar").frame(frame).show(ctx, |ui| {
             let title_bar_rect = ui.max_rect();
             let response = ui.interact(title_bar_rect, egui::Id::new("title_bar_drag"), Sense::click_and_drag());
@@ -27,13 +31,15 @@ impl App {
             } else {
                 project_name
             };
-            ui.painter().text(
-                title_bar_rect.center(),
-                Align2::CENTER_CENTER,
-                title,
-                FontId::proportional(13.0),
-                pal.text,
-            );
+            if !platform::IS_ANDROID {
+                ui.painter().text(
+                    title_bar_rect.center(),
+                    Align2::CENTER_CENTER,
+                    title,
+                    FontId::proportional(13.0),
+                    pal.text,
+                );
+            }
 
             ui.horizontal(|ui| {
                 // Возвращаем иконку приложения и верхнее меню
@@ -41,6 +47,7 @@ impl App {
                 self.menu_bar(ui);
 
                 // Кнопки управления окном справа
+                if !platform::IS_ANDROID {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let icon_size = egui::vec2(10.0, 10.0);
 
@@ -78,6 +85,7 @@ impl App {
                         ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
                     }
                 });
+                }
             });
         });
     }
@@ -94,15 +102,15 @@ impl App {
                     ui.close_menu();
                 }
                 if ui.button(&self.loc.open_file_button_an_file).clicked() {
-                    if let Some(p) = rfd::FileDialog::new().pick_file() { self.open_file(p); }
+                    self.pick_open_file();
                     ui.close_menu();
                 }
                 if ui.button(&self.loc.open_folder).clicked() {
-                    if let Some(p) = rfd::FileDialog::new().pick_folder() { self.set_root(p); }
+                    self.pick_open_folder();
                     ui.close_menu();
                 }
                 if ui.button(&self.loc.save_button_an_file).clicked() { self.save_tab(self.active); ui.close_menu(); }
-                if ui.button(&self.loc.save_all).clicked() { self.save_all_tabs(); ui.close_menu(); }
+                if ui.button(&self.loc.save_all_button).clicked() { self.save_all_tabs(); ui.close_menu(); }
                 ui.separator();
                 if ui.button(&self.loc.btn_settings).clicked() { self.show_settings = true; ui.close_menu(); }
                 if ui.button(&self.loc.btn_store).clicked() { self.show_plugins = true; ui.close_menu(); }
@@ -150,6 +158,7 @@ impl App {
                 if ui.button(&self.loc.about).clicked() { self.show_about = true; ui.close_menu(); }
                 if ui.button("GitHub (F8)").clicked() { self.show_github = true; ui.close_menu(); }
                 if ui.button(&self.loc.report_a_bug).clicked() { self.show_issues = true; ui.close_menu(); }
+                if ui.button(&self.loc.known_bugs).clicked() { self.show_known_bugs = true; ui.close_menu(); }
             });
         });
     }
@@ -162,6 +171,7 @@ impl App {
             .fill(pal.chrome)
             .stroke(egui::Stroke::new(1.0_f32, pal.border));
         egui::TopBottomPanel::top("toolbar").frame(frame).show(ctx, |ui| {
+            egui::ScrollArea::horizontal().id_salt("toolbar_scroll").auto_shrink([false, true]).show(ui, |ui| {
             ui.horizontal(|ui| {
                 let has_tab = !self.tabs.is_empty();
                 if ui.add_enabled(has_tab, egui::Button::new(&self.loc.ctx_undo)).clicked() {
@@ -187,6 +197,7 @@ impl App {
                     let build_cmd = self.project.build_command.clone().unwrap_or_default();
                     self.run_command(&build_cmd, true);
                 }
+            });
             });
         });
     }
@@ -284,6 +295,11 @@ impl App {
                         {
                             self.show_issues = true; ui.close_menu();
                         }
+                     if ui.button(&self.loc.idea_button)
+                         .on_hover_text(&self.loc.idea_hover)
+                         .clicked() {
+                             self.show_issues = true; ui.close_menu()    ;
+                         }
 
                     ui.label(format!("{ind}   UTF-8"));
 

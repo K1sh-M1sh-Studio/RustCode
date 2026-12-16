@@ -41,6 +41,10 @@ pub fn trim_ws(s: &str) -> String {
 }
 
 pub fn home_dir() -> PathBuf {
+    // Android: домашней папки нет, берём папку проектов приложения
+    if let Some(d) = crate::platform::projects_dir() {
+        return d;
+    }
     std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(PathBuf::from)

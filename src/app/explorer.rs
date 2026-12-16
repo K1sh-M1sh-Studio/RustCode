@@ -84,7 +84,7 @@ impl App {
         let Some(root) = self.root.clone() else {
             ui.label(&self.loc.folder_not_open);
             if ui.button(&self.loc.open_folder).clicked() {
-                if let Some(p) = rfd::FileDialog::new().pick_folder() { self.set_root(p); }
+                self.pick_open_folder();
             }
             return;
         };

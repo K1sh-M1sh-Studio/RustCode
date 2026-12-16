@@ -7,6 +7,10 @@ use std::path::{Path, PathBuf};
 use crate::i18n::Language;
 
 pub fn config_dir() -> PathBuf {
+    // Android: закрытая папка приложения
+    if let Some(d) = crate::platform::android_data_dir() {
+        return d.join("config");
+    }
     let base = if cfg!(windows) {
         std::env::var_os("APPDATA").map(PathBuf::from)
     } else if cfg!(target_os = "macos") {

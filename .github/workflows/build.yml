@@ -1,4 +1,4 @@
-name: Build RustCode
+name: Build and Release RustCode
 
 on:
   push:
@@ -10,7 +10,8 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build:
+  # 1. Сборка под Windows и Linux
+  build-desktop:
     name: Build on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -35,7 +36,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Build RustCode
-        run: cargo build --release
+        run: cargo build --release --bin rustcode
 
       - name: Prepare binary
         shell: bash
@@ -56,9 +57,56 @@ jobs:
           path: dist/${{ matrix.out_file }}
           if-no-files-found: error
 
+  # 2. Сборка под Android (APK)
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: android
+
+      - name: Install cargo-apk
+        run: cargo install cargo-apk --locked
+
+      - name: Generate debug keystore
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build APK
+        run: cargo apk build --release --lib
+
+      - name: Prepare APK
+        shell: bash
+        run: |
+          mkdir -p dist
+          APK=$(find target/release/apk -maxdepth 1 -type f -name "*.apk" | head -n 1)
+          echo "Found APK: $APK"
+          cp "$APK" "dist/RustCode-android.apk"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RustCode-android
+          path: dist/RustCode-android.apk
+          if-no-files-found: error
+
+  # 3. Публикация общего релиза
   release:
     name: Create Release
-    needs: build
+    needs: [build-desktop, build-android]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -75,6 +123,7 @@ jobs:
           mkdir -p release
           cp artifacts/RustCode-windows/RustCode-windows.exe release/RustCode-windows.exe
           cp artifacts/RustCode-linux/RustCode-linux release/RustCode-linux
+          cp artifacts/RustCode-android/RustCode-android.apk release/RustCode-android.apk
           chmod +x release/RustCode-linux
 
           echo "=== Файлы релиза ==="

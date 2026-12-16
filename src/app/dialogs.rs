@@ -93,9 +93,17 @@ impl App {
 
         if self.show_issues {
             self.show_issues = false;
-            let url = "https://github.com/K1sh-M1sh-Studio/RustCode/issues";
+            let url = "https://github.com/K1sh-M1sh-Studio/RustCode/issues/new";
             if let Err(_e) = open::that(url) {
                 eprintln!("Не удалось загрузить страницу!");
+            }
+        }
+
+        if self.show_known_bugs {
+            self.show_known_bugs = false;
+            let url = "https://github.com/K1sh-M1sh-Studio/RustCode/issues";
+            if let Err(_e) = open::that(url) {
+                eprint!("Не удалось загрузить страницу!");
             }
         }
     }
