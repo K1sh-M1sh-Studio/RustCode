@@ -25,7 +25,7 @@ impl App {
         if self.show_output {
             egui::TopBottomPanel::bottom("output_panel")
                 .resizable(true)
-                .default_height(150.0)
+                .default_height(if self.compact { 110.0 } else { 150.0 })
                 .show(ctx, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&self.loc.output_text).small().strong());
@@ -47,7 +47,7 @@ impl App {
         }
         egui::TopBottomPanel::bottom("terminal")
             .resizable(true)
-            .default_height(260.0)
+            .default_height(if self.compact { 160.0 } else { 260.0 })
             .min_height(100.0)
             .show(ctx, |ui| {
                 let mut close = None;

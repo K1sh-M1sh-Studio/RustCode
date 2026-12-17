@@ -9,8 +9,13 @@ use super::*;
 impl App {
     pub(crate) fn ui_sidebar(&mut self, ctx: &egui::Context) {
         if !self.show_side { return; }
-        let side_w = if platform::IS_ANDROID { (ctx.screen_rect().width() * 0.85).min(420.0) } else { 270.0 };
-        egui::SidePanel::left("side").resizable(true).default_width(side_w).show(ctx, |ui| {
+        let panel = egui::SidePanel::left("side");
+        let panel = if self.compact {
+            panel.resizable(false).exact_width(ctx.screen_rect().width())
+        } else {
+            panel.resizable(true).default_width(270.0)
+        };
+        panel.show(ctx, |ui| {
             let n = match &self.git {
                 Some(git::Status::Repo(s)) => s.files.len(),
                 _ => 0,

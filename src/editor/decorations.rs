@@ -54,7 +54,6 @@ pub fn gap_width(rh: f32) -> f32 {
     swatch_size(rh) + 7.0
 }
 
-// ───────────────────────── цвета ─────────────────────────
 
 fn hexv(c: u8) -> u8 {
     match c {
@@ -326,7 +325,6 @@ pub fn format_color(syntax: &ColorSyntax, rgba: [u8; 4]) -> String {
     }
 }
 
-// ───────────────────────── пути ─────────────────────────
 
 #[derive(Default)]
 pub struct PathCache {
@@ -418,7 +416,6 @@ fn find_paths(text: &str, dirs: &[PathBuf], cache: &mut PathCache) -> Vec<Deco> 
     out
 }
 
-// ───────────────────────── сборка и макет ─────────────────────────
 
 fn fill_chars(text: &str, decos: &mut [Deco]) {
     let (mut cb, mut cc) = (0usize, 0usize);
@@ -495,7 +492,6 @@ pub fn add_gaps(job: &mut LayoutJob, decos: &[Deco], gap: f32) {
     job.sections = out;
 }
 
-// ───────────────────────── отрисовка ─────────────────────────
 
 /// Рисует образцы цвета и значки, обрабатывает клики. Возвращает правку текста, если цвет выбран.
 pub fn show_decos(

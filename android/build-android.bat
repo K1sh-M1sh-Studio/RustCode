@@ -1,43 +1,41 @@
 @echo off
-rem Сборка APK для Android (Windows)
-rem Запуск: android\build_android.bat [release|debug]
-rem Результат: target\release\apk\RustCode.apk
-
 setlocal
-chcp 65001 > nul
+
+rem Build APK for Android (Windows)
+rem Usage: android\build-android.bat [release|debug]
+rem Output: target\release\apk\RustCode.apk
 
 set "MODE=%~1"
 if "%MODE%"=="" set "MODE=release"
 
 cd /d "%~dp0\.."
 
-if "%ANDROID_HOME%"=="" set "ANDROID_HOME=%ANDROID_SDK_ROOT%"
-if "%ANDROID_HOME%"=="" (
-    echo Не задана переменная ANDROID_HOME ^(папка Android SDK^)
+if not defined ANDROID_HOME set "ANDROID_HOME=%ANDROID_SDK_ROOT%"
+if not defined ANDROID_HOME (
+    echo Error: ANDROID_HOME is not set ^(Android SDK folder^)
     exit /b 1
 )
 
-if "%ANDROID_NDK_ROOT%"=="" set "ANDROID_NDK_ROOT=%ANDROID_NDK_HOME%"
-if "%ANDROID_NDK_ROOT%"=="" (
-    echo Не задана переменная ANDROID_NDK_ROOT ^(папка Android NDK^)
+if not defined ANDROID_NDK_ROOT set "ANDROID_NDK_ROOT=%ANDROID_NDK_HOME%"
+if not defined ANDROID_NDK_ROOT (
+    echo Error: ANDROID_NDK_ROOT is not set ^(Android NDK folder^)
+    exit /b 1
+)
+
+where keytool > nul 2>&1 || (
+    echo Error: keytool not found - install JDK 17 and add it to PATH
     exit /b 1
 )
 
 if not exist "android\debug.keystore" (
-    echo Создание android\debug.keystore...
+    echo Creating android\debug.keystore...
     keytool -genkeypair -v -keystore "android\debug.keystore" ^
         -storepass android -keypass android -alias androiddebugkey ^
         -keyalg RSA -keysize 2048 -validity 10000 ^
-        -dname "CN=Android Debug,O=Android,C=US" || goto :error
+        -dname "CN=Android Debug,O=Android,C=US" || exit /b 1
 )
 
-where keytool > nul 2>&1 || (
-    echo Не найден keytool — установите JDK 17
-    exit /b 1
-)
-
-rem cargo-apk раскрывает $HOME в настройках подписи
-if "%HOME%"=="" set "HOME=%USERPROFILE%"
+if not defined HOME set "HOME=%USERPROFILE%"
 
 rustup target add aarch64-linux-android || exit /b 1
 where cargo-apk > nul 2>&1 || cargo install cargo-apk --locked || exit /b 1
@@ -57,7 +55,7 @@ if /i "%MODE%"=="release" (
 )
 
 echo.
-echo Готово: target\%MODE%\apk\RustCode.apk
-echo Установка на телефон по USB: adb install -r target\%MODE%\apk\RustCode.apk
+echo Done: target\%MODE%\apk\RustCode.apk
+echo Install via USB: adb install -r target\%MODE%\apk\RustCode.apk
 
 endlocal

@@ -188,6 +188,9 @@ pub(crate) struct App {
     /// Экран загрузки: пока тяжёлая инициализация идёт в отдельном потоке
     loading: Option<startup::Loading>,
     startup_arg: Option<PathBuf>,
+    compact: bool,
+    small_screen_dismissed: bool,
+    last_tab_state: (usize, usize),
     picker: Option<fs_picker::FsPicker>,
 
     show_find: bool,
@@ -241,7 +244,6 @@ impl App {
             confirm_close: None,
             confirm_exit: false,
             new_entry: None,
-            // Темы и синтаксисы загружаются в фоновом потоке (см. startup.rs)
             ss: SyntaxSet::default(),
             themes: ThemeSet::default(),
             show_side: !platform::IS_ANDROID,
@@ -279,6 +281,9 @@ impl App {
             ime_composing: false,
             loading: Some(startup::start_loading(&cc.egui_ctx)),
             startup_arg: None,
+            compact: false,
+            small_screen_dismissed: false,
+            last_tab_state: (0, 0),
             picker: None,
 
             show_find: false,
@@ -330,14 +335,23 @@ impl eframe::App for App {
         self.pump();
         self.apply_theme(ctx);
 
-        // Пока фоновый поток грузит темы и синтаксисы, показываем экран загрузки
         if self.loading.is_some() {
             self.poll_loading(ctx);
             if self.loading.is_some() {
-                self.ui_loading(ctx);
+                let fill = vs_style::palette(self.dark).panel;
+                egui::CentralPanel::default().frame(egui::Frame::NONE.fill(fill)).show(ctx, |_| {});
                 return;
             }
         }
+
+        // Узкое окно (телефон): компактный интерфейс
+        self.compact = ctx.screen_rect().width() < platform::COMPACT_MAX_WIDTH;
+        // В компактном режиме боковая панель закрывает весь экран: после открытия файла прячем её
+        let tab_state = (self.tabs.len(), self.active);
+        if self.compact && self.show_side && tab_state != self.last_tab_state {
+            self.show_side = false;
+        }
+        self.last_tab_state = tab_state;
 
         self.shortcuts(ctx);
         self.autosave();
@@ -346,25 +360,26 @@ impl eframe::App for App {
         if ctx.input(|i| i.viewport().close_requested()) {
             let has_dirty = self.tabs.iter().any(|t| t.dirty && !t.readonly);
             if has_dirty {
-                // Отменяем закрытие окна и открываем диалог
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 self.confirm_exit = true;
             } else {
-                // Если всё сохранено — сохраняем сессию и позволяем окну закрыться
                 self.session.root = self.root.clone();
                 self.session.tabs = self.tabs.iter().filter_map(|t| t.path.clone()).collect();
-                self.session.active = self.active;
+                self.session.active = self.tabs.iter().take(self.active).filter(|t| t.path.is_some()).count();
                 self.session.save();
             }
         }
 
         self.ui_title_bar(ctx);
+        self.ui_small_screen_warning(ctx);
         self.ui_toolbar(ctx);
         self.ui_status(ctx);
         self.ui_terminal(ctx);
         self.ui_sidebar(ctx);
-        self.ui_tabs(ctx);
-        self.ui_central(ctx);
+        if !(self.compact && self.show_side) {
+            self.ui_tabs(ctx);
+            self.ui_central(ctx);
+        }
         self.ui_dialogs(ctx);
         self.ui_picker(ctx);
         platform::sync_soft_keyboard(ctx);

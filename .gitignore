@@ -1,7 +1,6 @@
 .gigaide
 .idea
 .rustcode
-Cargo.lock
 target/
 *.exe
 *.zip

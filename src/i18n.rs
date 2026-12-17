@@ -37,10 +37,11 @@ impl Language {
 #[derive(Clone, Debug, Deserialize)]
 pub struct Loc {
     pub ready: String,
-    pub load_settings: String,
-    pub load_themes: String,
-    pub load_syntax: String,
-    pub load_project: String,
+    pub loading: String,
+    pub menu: String,
+    pub small_screen: String,
+    pub small_screen_hint: String,
+    pub small_screen_ok: String,
     pub pick_file_title: String,
     pub pick_folder_title: String,
     pub pick_save_title: String,
@@ -83,7 +84,6 @@ pub struct Loc {
     pub git_turn_off: String,
     pub open_a_folder: String,
     pub trust_folder: String,
-    pub loading: String,
     pub not_git_repo: String,
     pub init_repo: String,
     pub branch: String,

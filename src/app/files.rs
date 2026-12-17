@@ -27,7 +27,6 @@ impl App {
 
                 let mut tab = Tab::new(uid, Some(path.clone()), name_of(&path), text, ext_of(&path), readonly);
 
-                // Запоминаем, куда нужно поставить курсор при отрисовке
                 if let Some(&char_idx) = self.session.cursors.get(&path.to_string_lossy().to_string()) {
                     tab.pending_cursor = Some(char_idx);
                 }

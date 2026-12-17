@@ -5,6 +5,7 @@
 
 #[cfg(not(target_os = "android"))]
 fn main() -> eframe::Result<()> {
+    println!("[Platform]: PC (Widows or Linux)");
     rustcode::run_desktop()
 }
 

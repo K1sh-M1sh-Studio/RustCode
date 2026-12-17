@@ -15,7 +15,7 @@ impl App {
         let theme_names: Vec<String> = self.themes.themes.keys().cloned().collect();
         let has_project = self.root.is_some();
 
-        egui::Window::new(&self.loc.settings_window).open(&mut open).default_width(460.0).show(ctx, |ui| {
+        egui::Window::new(&self.loc.settings_window).max_width(ctx.screen_rect().width() - 16.0).open(&mut open).default_width(460.0).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut self.settings_tab, 0, &self.loc.user);
                 ui.add_enabled_ui(has_project, |ui| { ui.selectable_value(&mut self.settings_tab, 1, &self.loc.project); });

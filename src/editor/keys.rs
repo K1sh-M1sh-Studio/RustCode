@@ -36,7 +36,6 @@ pub fn auto_close_brackets(ctx: &egui::Context, id: egui::Id, text: &mut String,
                         move_right = true;
                         consume_event = true;
                     } else {
-                        // Автозакрытие скобок и кавычек
                         let open = match t.as_str() {
                             "(" => Some(")"),
                             "{" => Some("}"),

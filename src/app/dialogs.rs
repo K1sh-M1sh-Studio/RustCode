@@ -24,7 +24,7 @@ impl App {
 
     pub(crate) fn dialog_about(&mut self, ctx: &egui::Context) {
         if self.show_about {
-            egui::Window::new(&self.loc.about).open(&mut self.show_about).show(ctx, |ui| {
+            egui::Window::new(&self.loc.about).max_width(ctx.screen_rect().width() - 16.0).open(&mut self.show_about).show(ctx, |ui| {
                 ui.vertical_centered(|ui| {
                     ui.add(
                         egui::Image::new(egui::include_image!("../../images/icon_black.png"))
@@ -44,7 +44,7 @@ impl App {
     pub(crate) fn dialog_exit(&mut self, ctx: &egui::Context) {
         if self.confirm_exit {
             let (mut save_all, mut discard_all, mut cancel) = (false, false, false);
-            egui::Window::new(&self.loc.unsaved)
+            egui::Window::new(&self.loc.unsaved).max_width(ctx.screen_rect().width() - 16.0)
                 .collapsible(false)
                 .resizable(false)
                 .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
@@ -63,7 +63,6 @@ impl App {
                         self.save_tab(i);
                     }
                 }
-                // Закрываемся только если все файлы успешно сохранились
                 if !self.tabs.iter().any(|t| t.dirty && !t.readonly) {
                     self.confirm_exit = false;
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -110,7 +109,7 @@ impl App {
 
     pub(crate) fn dialog_plugins(&mut self, ctx: &egui::Context) {
         if self.show_plugins {
-            egui::Window::new(&self.loc.store_text).open(&mut self.show_plugins).show(ctx, |ui| {
+            egui::Window::new(&self.loc.store_text).max_width(ctx.screen_rect().width() - 16.0).open(&mut self.show_plugins).show(ctx, |ui| {
                 ui.label(RichText::new(&self.loc.appear_leter).strong());
             });
         }
@@ -118,7 +117,7 @@ impl App {
 
     pub(crate) fn dialog_find(&mut self, ctx: &egui::Context) {
         if self.show_find {
-            egui::Window::new(&self.loc.search_replace).open(&mut self.show_find).show(ctx, |ui| {
+            egui::Window::new(&self.loc.search_replace).max_width(ctx.screen_rect().width() - 16.0).open(&mut self.show_find).show(ctx, |ui| {
                 let mut trigger_find = false;
 
                 ui.horizontal(|ui| {
@@ -128,7 +127,6 @@ impl App {
                         r.request_focus();
                         self.focus_find = false;
                     }
-                    // Поиск по нажатию Enter в поле "Найти"
                     if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
                         trigger_find = true;
                         r.request_focus(); // Возвращаем фокус обратно в поле, чтобы можно было жать Enter снова
@@ -215,7 +213,7 @@ impl App {
         if self.show_goto {
             let mut open = self.show_goto;
             let mut should_goto = false;
-            egui::Window::new(&self.loc.go_to_line).open(&mut open).show(ctx, |ui| {
+            egui::Window::new(&self.loc.go_to_line).max_width(ctx.screen_rect().width() - 16.0).open(&mut open).show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(&self.loc.line);
                     let r = ui.add(egui::DragValue::new(&mut self.goto_line).range(1..=usize::MAX));
@@ -248,9 +246,7 @@ impl App {
                     if let Some(mut st) = egui::TextEdit::load_state(ctx, id) {
                         st.cursor.set_char_range(Some(CCursorRange::one(CCursor::new(char_idx))));
                         st.store(ctx, id);
-                        // Возвращаем фокус в редактор после перехода к строке
                         ctx.memory_mut(|m| m.request_focus(id));
-                        // Прокручиваем редактор к строке
                         self.scroll_to_char = Some(char_idx);
                         ctx.request_repaint();
                     }
@@ -266,7 +262,7 @@ impl App {
         if let Some(i) = self.confirm_close {
             let (mut save, mut discard, mut cancel) = (false, false, false);
             let title = self.tabs.get(i).map(|t| t.title.clone()).unwrap_or_default();
-            egui::Window::new(&self.loc.unsaved).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            egui::Window::new(&self.loc.unsaved).max_width(ctx.screen_rect().width() - 16.0).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
                 ui.label(format!("{} «{title}»?", &self.loc.unsaved_confirm));
                 ui.horizontal(|ui| {
                     save = ui.button(&self.loc.save).clicked();
@@ -283,7 +279,7 @@ impl App {
     pub(crate) fn dialog_discard(&mut self, ctx: &egui::Context) {
         if let Some((f, top)) = self.confirm_discard.clone() {
             let (mut yes, mut no) = (false, false);
-            egui::Window::new(&self.loc.cancel_changes).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            egui::Window::new(&self.loc.cancel_changes).max_width(ctx.screen_rect().width() - 16.0).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
                 ui.label(format!("{} «{}»", &self.loc.unsaved_scripts_name, f.path));
                 ui.horizontal(|ui| { yes = ui.button(&self.loc.btn_yes).clicked(); no = ui.button(&self.loc.cancel).clicked(); });
             });
@@ -300,7 +296,7 @@ impl App {
         let (mut create, mut cancel) = (false, false);
         if let Some((dir, is_dir, name)) = self.new_entry.as_mut() {
             let title = if *is_dir { &self.loc.new_folder } else { &self.loc.new_file };
-            egui::Window::new(title).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            egui::Window::new(title).max_width(ctx.screen_rect().width() - 16.0).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
                 ui.label(dir.display().to_string());
                 let r = ui.text_edit_singleline(name);
                 r.request_focus();
@@ -319,7 +315,7 @@ impl App {
     pub(crate) fn dialog_push_failed(&mut self, ctx: &egui::Context) {
         let Some(p) = self.push_failed.clone() else { return };
         let (mut go, mut cancel) = (false, false);
-        egui::Window::new(&self.loc.push_failed_title)
+        egui::Window::new(&self.loc.push_failed_title).max_width(ctx.screen_rect().width() - 16.0)
             .collapsible(false)
             .resizable(false)
             .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
@@ -352,7 +348,7 @@ impl App {
         if !self.trust_prompt { return; }
         let Some(root) = self.root.clone() else { self.trust_prompt = false; return; };
         let (mut yes, mut no) = (false, false);
-        egui::Window::new(&self.loc.trust_folder_text).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        egui::Window::new(&self.loc.trust_folder_text).max_width(ctx.screen_rect().width() - 16.0).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
             ui.set_max_width(460.0);
             ui.label(RichText::new(root.display().to_string()).monospace());
             ui.label(&self.loc.editing);

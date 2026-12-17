@@ -64,14 +64,12 @@ fn text_area(
                 ui.ctx().data_mut(|d| d.insert_temp(p.id.with("cursor_pos"), pos));
             }
 
-            // Контекстное меню (ПКМ)
             on_response(&out.response);
 
             if p.eff.indent_guides {
                 paint::indent_guides(ui, &out.galley, out.galley_pos, p.fg, p.eff.tab_size, p.cw);
             }
 
-            // Прокрутка
             if let Some(target_char) = scroll_to {
                 let cur = out.galley.from_ccursor(CCursor::new(target_char));
                 let cursor_rect = out.galley.pos_from_cursor(&cur);
@@ -114,7 +112,6 @@ impl App {
             context_menu::send_undo(&ctx, id, redo);
         }
 
-        // Восстанавливаем курсор
         if let Some(pos) = pending_cursor.take() {
             if let Some(mut st) = egui::TextEdit::load_state(&ctx, id) {
                 st.cursor.set_char_range(Some(CCursorRange::one(CCursor::new(pos))));
@@ -132,15 +129,12 @@ impl App {
             }
         }
 
-        // Автодополнение (стрелки, Enter/Tab, Esc)
         self.autocomplete.handle_keys(&ctx, id, text, dirty, last_edit);
 
-        // Автозакрытие скобок
         if !*readonly && ctx.memory(|m| m.has_focus(id)) {
             keys::auto_close_brackets(&ctx, id, text, dirty);
         }
 
-        // Tab, Shift+Tab и Enter
         if !*readonly && ctx.memory(|m| m.has_focus(id)) && !self.autocomplete.open {
             keys::indent_keys(&ctx, id, text, dirty, last_edit, &eff);
         }
@@ -197,7 +191,6 @@ impl App {
         let scroll_to = self.scroll_to_char.take();
         if *ext == "md" {
             ui.columns(2, |cols| {
-                // ЛЕВАЯ КОЛОНКА: Редактор
                 {
                     let mut ro: &str = text.as_str();
                     let buf: &mut dyn egui::TextBuffer = if ro_flag { &mut ro } else { text };
@@ -207,7 +200,6 @@ impl App {
                     current_scroll = off;
                 }
 
-                // ПРАВАЯ КОЛОНКА: Превью
                 egui::ScrollArea::vertical()
                     .id_salt(format!("md_preview_scroll_{}", *uid))
                     .show(&mut cols[1], |ui| {
@@ -217,10 +209,8 @@ impl App {
                     });
             });
         } else {
-            // --- ОБЫЧНЫЙ РЕЖИМ ---
             let mut ro: &str = text.as_str();
             let buf: &mut dyn egui::TextBuffer = if ro_flag { &mut ro } else { text };
-            // Для обычного режима:
             let scroll_salt = format!("normal_editor_scroll_{}", *uid);
             let (c, off) = text_area(ui, &scroll_salt, buf, &mut layouter, &params, scroll_to, restore_scroll, &mut on_response);
             if c { changed = true; }
@@ -234,7 +224,6 @@ impl App {
             );
         }
 
-        // Действие из контекстного меню
         if let Some(action) = menu_action {
             match action {
                 EditAction::Undo => {
@@ -280,7 +269,6 @@ impl App {
             }
         }
 
-        // Всплывающее окно автодополнения
         self.autocomplete.popup(&ctx, id, text, dirty, last_edit);
     }
 }
