@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Заголовок окна, верхнее меню и строка состояния.
-
 use super::*;
 
 impl App {
@@ -166,7 +164,6 @@ impl App {
         });
     }
 
-    /// Панель инструментов под меню: отмена/повтор, сохранение, запуск и сборка.
     pub(crate) fn ui_toolbar(&mut self, ctx: &egui::Context) {
         let pal = vs_style::palette(self.dark);
         let frame = egui::Frame::NONE
@@ -215,7 +212,6 @@ impl App {
         let pal = vs_style::palette(self.dark);
         let frame = egui::Frame::NONE.inner_margin(egui::Margin::symmetric(8, 2)).fill(pal.status_bg);
         egui::TopBottomPanel::bottom("status").frame(frame).show(ctx, |ui| {
-            // Светлый текст и подсветка при наведении на цветной полосе
             {
                 let v = ui.visuals_mut();
                 v.override_text_color = Some(pal.status_text);
@@ -330,7 +326,6 @@ impl App {
         });
     }
 
-    /// Предупреждение под заголовком, если экран (или окно) слишком маленький.
     pub(crate) fn ui_small_screen_warning(&mut self, ctx: &egui::Context) {
         let size = ctx.screen_rect().size();
         if size.x.min(size.y) >= platform::SMALL_SCREEN_MIN_SIDE {
@@ -357,5 +352,3 @@ impl App {
         });
     }
 }
-
-/* Ты нашёл небольшую пасхалку: K1sh-M1sh разрабатывает данный IDE полностью один. Также, занимается проектом Warshot и также один. Разрабатывает он IDE в свободное время */

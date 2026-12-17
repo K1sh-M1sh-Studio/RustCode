@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Работа с файлами и вкладками: открытие, сохранение, закрытие, автосохранение.
-
 use super::*;
 
 impl App {
@@ -59,7 +57,7 @@ impl App {
                 self.save_tab(i);
             }
         }
-        self.status = self.loc.save_all.clone(); // Или любой другой статус
+        self.status = self.loc.save_all.clone();
     }
 
     pub(crate) fn save_tab(&mut self, idx: usize) {
@@ -83,7 +81,7 @@ impl App {
                     None => return,
                 }
             }
-            // На Android имя файла выбирается в собственном диалоге, после него сохранение вызовется снова
+
             #[cfg(target_os = "android")]
             {
                 self.pick_save_file(idx);
@@ -139,8 +137,6 @@ impl App {
             let uid = tab.uid;
             let tx = self.tx.clone();
 
-            // Снимаем флаг dirty сразу, чтобы не запускать поток каждую секунду.
-            // Если произойдет ошибка, мы вернем его обратно в pump.
             tab.dirty = false;
 
             thread::spawn(move || {

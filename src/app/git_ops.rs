@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Git: статус, опрос репозитория и выполнение действий.
-
 use super::*;
 
 impl App {
@@ -58,7 +56,6 @@ impl App {
                         args.push("--force-with-lease");
                     }
                     let r = git::run(&top, &args);
-                    // Обычный push не удался - предлагаем "Все равно продолжить"
                     if let (Err(e), false) = (&r, force) {
                         let _ = tx.send(Msg::PushFailed(PushFail {
                             top: top.clone(),

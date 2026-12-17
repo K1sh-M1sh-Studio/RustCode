@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Панель Git в боковой панели.
-
 use super::*;
 
 impl App {

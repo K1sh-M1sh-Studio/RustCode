@@ -59,7 +59,7 @@ pub fn run(dir: &Path, args: &[&str]) -> Result<String, String> {
     let o = cmd(dir)
         .args(args)
         .output()
-        .map_err(|e| format!("git не найден или не запускается: {e}"))?;
+        .map_err(|e| format!("git not found or error starting: {e}"))?;
     let so = String::from_utf8_lossy(&o.stdout).to_string();
     let se = String::from_utf8_lossy(&o.stderr).to_string();
     if o.status.success() {

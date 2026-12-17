@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Фоновые задачи и обработка сообщений из потоков.
-
 use super::*;
 
 impl App {
@@ -37,7 +35,6 @@ impl App {
                 }
                 Msg::AutosaveDone { uid, result } => {
                     if let Err(e) = result {
-                        // Если не удалось сохранить — возвращаем пометку "грязный", чтобы попробовать снова
                         if let Some(tab) = self.tabs.iter_mut().find(|t| t.uid == uid) {
                             tab.dirty = true;
                         }

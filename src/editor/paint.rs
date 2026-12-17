@@ -1,11 +1,8 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Отрисовка поверх текстовой области: направляющие отступов и номера строк.
-
 use eframe::egui::{self, pos2, Align2, Color32, FontId};
 
-/// Вертикальные направляющие отступов.
 pub fn indent_guides(
     ui: &egui::Ui,
     galley: &egui::Galley,
@@ -54,7 +51,6 @@ pub fn indent_guides(
     }
 }
 
-/// Номера строк в левой колонке (`gutter`).
 pub fn line_numbers(
     ui: &egui::Ui,
     galley: &egui::Galley,

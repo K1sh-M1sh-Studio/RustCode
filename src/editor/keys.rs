@@ -1,7 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Обработка клавиш в редакторе: автозакрытие скобок, Tab / Shift+Tab, Enter с отступом.
 
 use crate::settings::Settings;
 use crate::util::{byte_idx, cursor_range, replace_range};
@@ -9,7 +8,6 @@ use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::{self, Key, Modifiers};
 use std::time::Instant;
 
-/// Автозакрытие скобок и кавычек. Вызывать только если редактор в фокусе и не readonly.
 pub fn auto_close_brackets(ctx: &egui::Context, id: egui::Id, text: &mut String, dirty: &mut bool) {
     if let Some((a, b)) = cursor_range(ctx, id) {
         let mut consume_event = false;
@@ -21,7 +19,6 @@ pub fn auto_close_brackets(ctx: &egui::Context, id: egui::Id, text: &mut String,
                 if let egui::Event::Text(t) = ev {
                     let next_c = text.chars().nth(a);
 
-                    // Сначала проверяем перешагивание (только если нет выделения текста a == b)
                     let is_closing_match = a == b && match (t.as_str(), next_c) {
                         (")", Some(')'))
                         | ("}", Some('}'))
@@ -72,8 +69,6 @@ pub fn auto_close_brackets(ctx: &egui::Context, id: egui::Id, text: &mut String,
     }
 }
 
-/// Tab / Shift+Tab (отступы) и Enter (перенос с сохранением отступа).
-/// Вызывать только если редактор в фокусе, не readonly и автодополнение закрыто.
 pub fn indent_keys(
     ctx: &egui::Context,
     id: egui::Id,

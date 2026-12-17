@@ -1,9 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Состояние приложения `App` и его поведение, разбитое по файлам:
-//! файлы/вкладки, git, проводник, меню, терминал, диалоги и редактор.
-
 mod background;
 mod commands;
 mod dialogs;
@@ -78,7 +75,6 @@ impl Tab {
     }
 }
 
-/// Неудавшийся `git push`: нужен, чтобы предложить "Все равно продолжить".
 #[derive(Clone)]
 pub(crate) struct PushFail {
     top: PathBuf,
@@ -185,7 +181,6 @@ pub(crate) struct App {
     pending_undo: Option<bool>,
     ime_composing: bool,
 
-    /// Экран загрузки: пока тяжёлая инициализация идёт в отдельном потоке
     loading: Option<startup::Loading>,
     startup_arg: Option<PathBuf>,
     compact: bool,
@@ -217,8 +212,6 @@ impl App {
         let loc = Loc::load(user.language);
         egui_extras::install_image_loaders(&cc.egui_ctx);
 
-        // В debug-сборке egui рисует оранжевые линии у элементов, не выровненных по пикселям
-        // (например, после прокрутки к найденному слову). Отключаем.
         #[cfg(debug_assertions)]
         cc.egui_ctx.all_styles_mut(|s| s.debug.show_unaligned = false);
 
@@ -307,8 +300,6 @@ impl App {
 }
 
 impl eframe::App for App {
-    /// Linux: русские (и другие не латинские) буквы могут приходить как `Ime::Commit`
-    /// без начала композиции, и `TextEdit` их отбрасывает. Превращаем их в обычный ввод.
     fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         if !cfg!(target_os = "linux") {
             return;
@@ -319,7 +310,6 @@ impl eframe::App for App {
                     self.ime_composing = !s.is_empty();
                 }
                 egui::Event::Ime(egui::ImeEvent::Commit(s)) => {
-                    // Настоящий метод ввода (с предпросмотром) не трогаем
                     if !self.ime_composing && s != "\n" && s != "\r" {
                         let text = std::mem::take(s);
                         *ev = egui::Event::Text(text);
@@ -344,9 +334,8 @@ impl eframe::App for App {
             }
         }
 
-        // Узкое окно (телефон): компактный интерфейс
         self.compact = ctx.screen_rect().width() < platform::COMPACT_MAX_WIDTH;
-        // В компактном режиме боковая панель закрывает весь экран: после открытия файла прячем её
+
         let tab_state = (self.tabs.len(), self.active);
         if self.compact && self.show_side && tab_state != self.last_tab_state {
             self.show_side = false;

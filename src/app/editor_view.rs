@@ -1,12 +1,9 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Вид редактора: текстовая область, номера строк, превью Markdown, меню ПКМ.
-
 use super::*;
 use crate::editor::{context_menu, keys, paint, EditAction};
 
-// Общие параметры отрисовки текстовой области.
 struct TextArea<'a> {
     id: egui::Id,
     eff: &'a Settings,
@@ -18,8 +15,6 @@ struct TextArea<'a> {
     rows: usize,
 }
 
-// Одна прокручиваемая текстовая область с номерами строк и направляющими отступов.
-// Общая для обычного режима и левой колонки Markdown. Возвращает `true`, если текст изменился.
 fn text_area(
     ui: &mut egui::Ui,
     scroll_id: &str,
@@ -56,7 +51,6 @@ fn text_area(
                 changed = true;
             }
 
-            // Запоминаем позицию курсора на экране: под ней рисуется панель автодополнения
             if let Some(r) = out.state.cursor.char_range() {
                 let cur = out.galley.from_ccursor(r.primary);
                 let rect = out.galley.pos_from_cursor(&cur).translate(out.galley_pos.to_vec2());
@@ -106,8 +100,6 @@ impl App {
         let restore_scroll = pending_scroll.take();
         let mut current_scroll = egui::Vec2::ZERO;
 
-
-        // Отложенные Undo/Redo из контекстного меню: событие должно попасть в кадр до TextEdit
         if let Some(redo) = self.pending_undo.take() {
             context_menu::send_undo(&ctx, id, redo);
         }
@@ -175,7 +167,6 @@ impl App {
 
         let params = TextArea { id, eff: &eff, fg, font: &font, cw, rh, gw, rows };
 
-        // Контекстное меню: что выбрал пользователь (применяется после отрисовки)
         let mut menu_action: Option<EditAction> = None;
         let menu_ctx = ctx.clone();
         let mut on_response = |resp: &egui::Response| {

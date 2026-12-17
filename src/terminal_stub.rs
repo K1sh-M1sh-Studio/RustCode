@@ -1,7 +1,7 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Терминал на Android недоступен (нет псевдотерминала). Заглушка с тем же интерфейсом.
+//! The terminal on Android is unavailable (no pseudo‑terminal). A stub with the same interface.
 
 use eframe::egui;
 use std::path::Path;

@@ -1,13 +1,13 @@
-# Нашли баг?
-Сообщите мне об этом!
+# Found a bug?
+Let me know about it!
 
-**Сслыки для связи**:
+**Contact links**:
 
 1. Telegram: @k1shm1sh25
 2. VK: https://vk.ru/k1shm1sh122
 3. Twitter (x.com): https://x.com/K1shM1sh122
-4. Почта: help.k1shm1sh@gmail.com
+4. Email: help.k1shm1sh@gmail.com
 
-> Пишите об ошибках и недочётах RustCode, буду рад их починить!
+> Please report any errors and shortcomings in RustCode; I’ll be happy to fix them!
 
-> Или предлагайте свои идеи для этой программы.
+> Or suggest your own ideas for this program.

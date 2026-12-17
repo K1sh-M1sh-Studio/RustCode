@@ -1,11 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Декорации прямо в тексте: цветовые образцы для кодов цвета (`#RRGGBB`, `rgb()`, `hsl()`,
-//! `Color32::from_rgb()`) с выбором цвета, и значки файлов/папок рядом с путями в кавычках.
-//!
-//! Место под значок выделяется через `leading_space` в `LayoutJob`, поэтому текст не перекрывается.
-
 use crate::util::home_dir;
 use eframe::egui::{
     self,
@@ -38,7 +33,6 @@ pub struct Deco {
     pub kind: DecoKind,
 }
 
-/// Результат выбора цвета: что заменить в тексте.
 pub struct DecoEdit {
     pub char_start: usize,
     pub char_end: usize,
@@ -49,7 +43,6 @@ pub fn swatch_size(rh: f32) -> f32 {
     (rh - 6.0).max(8.0)
 }
 
-/// Сколько места под значок добавляется перед текстом.
 pub fn gap_width(rh: f32) -> f32 {
     swatch_size(rh) + 7.0
 }
@@ -283,7 +276,6 @@ fn trim_f(x: f32) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-/// Записывает цвет в том же синтаксисе, в котором он был в тексте.
 pub fn format_color(syntax: &ColorSyntax, rgba: [u8; 4]) -> String {
     match syntax {
         ColorSyntax::Hex { upper, alpha } => {
@@ -428,7 +420,6 @@ fn fill_chars(text: &str, decos: &mut [Deco]) {
     }
 }
 
-/// Находит все декорации в тексте (цвета и существующие пути), без пересечений.
 pub fn collect(ctx: &egui::Context, text: &str, ext: &str, dirs: &[PathBuf]) -> Vec<Deco> {
     let short_hex = matches!(
         ext,
@@ -457,7 +448,6 @@ pub fn collect(ctx: &egui::Context, text: &str, ext: &str, dirs: &[PathBuf]) -> 
     res
 }
 
-/// Добавляет в `LayoutJob` пустое место перед каждой декорацией.
 pub fn add_gaps(job: &mut LayoutJob, decos: &[Deco], gap: f32) {
     if decos.is_empty() {
         return;
@@ -492,8 +482,6 @@ pub fn add_gaps(job: &mut LayoutJob, decos: &[Deco], gap: f32) {
     job.sections = out;
 }
 
-
-/// Рисует образцы цвета и значки, обрабатывает клики. Возвращает правку текста, если цвет выбран.
 pub fn show_decos(
     ui: &mut egui::Ui,
     galley: &egui::Galley,

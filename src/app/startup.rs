@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Запуск в отдельном потоке: темы и синтаксисы грузятся в фоне, окно открывается сразу.
-
 use super::*;
 use std::sync::mpsc::TryRecvError;
 
@@ -48,7 +46,6 @@ impl App {
         self.startup_arg = Some(p);
     }
 
-    /// Восстанавливает прошлую сессию и открывает путь из командной строки.
     fn restore_session(&mut self) {
         if let Some(root) = self.session.root.clone() {
             if root.exists() {
@@ -83,7 +80,6 @@ impl App {
         }
     }
 
-    /// Забирает результат фонового потока и восстанавливает сессию.
     pub(crate) fn poll_loading(&mut self, ctx: &egui::Context) {
         let Some(l) = &self.loading else { return };
         let loaded = match l.rx.try_recv() {

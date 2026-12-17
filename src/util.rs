@@ -1,7 +1,7 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Небольшие общие функции: пути, индексы символов, цвета бейджей git, курсор в редакторе.
+//! Small general functions: paths, character indices, git badge colors, cursor in the editor.
 
 use crate::git;
 use eframe::egui::text::{CCursor, CCursorRange};
@@ -41,7 +41,7 @@ pub fn trim_ws(s: &str) -> String {
 }
 
 pub fn home_dir() -> PathBuf {
-    // Android: домашней папки нет, берём папку проектов приложения
+    // Android: there is no home folder, so we take the app’s project folder.
     if let Some(d) = crate::platform::projects_dir() {
         return d;
     }

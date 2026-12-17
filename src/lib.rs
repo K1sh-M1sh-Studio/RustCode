@@ -1,7 +1,7 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! RustCode: библиотека с приложением. На ПК её запускает `main.rs`, на Android - `android_main`.
+//! RustCode: a library with an application. On PC, it is launched by `main.rs`, on Android — by `android_main`.
 
 mod app;
 mod clipboard;
@@ -21,7 +21,6 @@ mod version;
 
 use app::App;
 
-/// Запуск на ПК (Windows, Linux, macOS).
 #[cfg(not(target_os = "android"))]
 pub fn run_desktop() -> eframe::Result<()> {
     use eframe::egui;
@@ -53,7 +52,6 @@ pub fn run_desktop() -> eframe::Result<()> {
     )
 }
 
-/// Точка входа Android (NativeActivity).
 #[cfg(target_os = "android")]
 #[no_mangle]
 fn android_main(app: android_activity::AndroidApp) {

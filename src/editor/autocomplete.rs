@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Автодополнение слов в редакторе.
-
 use crate::util::{byte_idx, cursor_range, replace_range};
 use eframe::egui::{self, Key, Modifiers};
 use std::time::Instant;
@@ -16,7 +14,6 @@ pub struct Autocomplete {
 }
 
 impl Autocomplete {
-    /// Пересчитывает подсказки для слова под курсором после изменения текста.
     pub fn refresh(&mut self, all: &[String], text: &str, cursor_char: usize) {
         let byte_a = byte_idx(text, cursor_char);
         let text_before = &text[..byte_a];
@@ -46,7 +43,6 @@ impl Autocomplete {
         }
     }
 
-    /// Стрелки вверх/вниз, Enter/Tab (принять), Esc (закрыть).
     pub fn handle_keys(
         &mut self,
         ctx: &egui::Context,
@@ -86,7 +82,6 @@ impl Autocomplete {
         }
     }
 
-    /// Всплывающее окно со списком подсказок.
     pub fn popup(
         &mut self,
         ctx: &egui::Context,

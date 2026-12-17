@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Рабочая область: корневая папка, доверие, настройки проекта и тема.
-
 use super::*;
 
 impl App {

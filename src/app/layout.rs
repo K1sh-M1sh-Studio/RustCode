@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Общая раскладка: боковая панель, центральная область, приветствие.
-
 use crate::version;
 use super::*;
 

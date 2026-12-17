@@ -1,25 +1,25 @@
-# RustCode для Android
+# RustCode for Android
 
-Программа собирается из тех же исходников, что и версия для ПК (`src/lib.rs` — общий код,
-`android_main` — точка входа Android, NativeActivity). Сборка через `cargo-apk`.
+The program is built from the same source code as the PC version (`src/lib.rs` — common code,
+`android_main` — Android entry point, NativeActivity). Build via `cargo-apk`.
 
-> Сборка - протестирована, проверена и готова к работе, но, в ней ещё есть довольно много багов и ошибок, которые требует времени на устранение.
+> The build has been tested, verified, and is ready for use, but it still contains quite a few bugs and errors that will require time to fix.
 
-> Если у вас возникли проблемы с портированием на телефоны, то читайте документацю Google
+> If you encounter problems with porting to phones, read the Google documentation.
 
-## Что нужно
+## What you need
 
-- Rust (stable) и `rustup`.
-- JDK 17 (нужен `keytool`).
-- Android SDK: платформа **android-34** и build-tools (через Android Studio или `sdkmanager`).
-- Android NDK (r26 или новее).
-- Переменные окружения: `ANDROID_HOME` (папка SDK) и `ANDROID_NDK_ROOT` (папка NDK).
+- Rust (stable) and `rustup`.
+- JDK 17 (you need `keytool`).
+- Android SDK: platform **android-34** and build-tools (via Android Studio or `sdkmanager`).
+- Android NDK (r26 or newer).
+- Environment variables: `ANDROID_HOME` (SDK folder) and `ANDROID_NDK_ROOT` (NDK folder).
 
-Если сайты Google недоступны, SDK и NDK придётся скачать через другой канал.
-Вариант без установки: запустить сборку на GitHub (`.github/workflows/android.yml`),
-там SDK и NDK уже есть.
+If Google sites are unavailable, you will have to download the SDK and NDK via another channel.
+Option without installation: run the build on GitHub (`.github/workflows/android.yml`),
+the SDK and NDK are already available there.
 
-## Сборка
+## Build
 
 Linux / macOS:
 
@@ -30,19 +30,19 @@ Windows:
 
     android\build-android.bat
 
-Результат: `target/release/apk/RustCode.apk`. Установка на телефон (включите отладку по USB):
+Result: `target/release/apk/RustCode.apk`. Installation on a phone (enable USB debugging):
 
     adb install -r target/release/apk/RustCode.apk
 
-Для эмулятора добавьте цель `x86_64-linux-android` в `build_targets` в `Cargo.toml`
-и выполните `rustup target add x86_64-linux-android`.
+For the emulator, add the target `x86_64-linux-android` to `build_targets` in `Cargo.toml`
+and run `rustup target add x86_64-linux-android`.
 
-> Важно! Сейчас версия может быть забагованной, например, известные из них: не открывается браузер, сломанный шрифт, не оптимизированный интерфейс и другие. Будет исправленно с новыми апдейтами APK-версий
+> Important! Currently, the version may be buggy, for example, well-known ones: the browser does not open, the font is broken, the interface is not optimized, and others. It will be fixed with new APK version updates.
 
-## Интерфейс для телефона
+## Phone interface
 
-- Если ширина окна меньше 600 точек, включается компактный режим: все меню под кнопкой «Меню»,
-  кнопка боковой панели в панели инструментов, боковая панель открывается на весь экран
-  и закрывается после открытия файла, в строке состояния остаётся только главное.
-- Если меньшая сторона экрана меньше 320 точек, сверху показывается предупреждение «Экран маленький».
-  Пороги задаются в `src/platform.rs` (`COMPACT_MAX_WIDTH`, `SMALL_SCREEN_MIN_SIDE`).
+- If the window width is less than 600 points, compact mode is enabled: the entire menu is under the "Menu"
+button, the sidebar button is in the toolbar, the sidebar opens to the full screen
+and closes after opening the file, only the main thing remains in the status bar.
+- If the shorter side of the screen is less than 320 pixels, a warning “Screen is small” is displayed at the top.
+  The thresholds are set in `src/platform.rs` (`COMPACT_MAX_WIDTH`, `SMALL_SCREEN_MIN_SIDE`).

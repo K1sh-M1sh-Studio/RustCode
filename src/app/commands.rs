@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Подсказки автодополнения и запуск/сборка проекта.
-
 use super::*;
 
 impl App {

@@ -1,8 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Диалоговые окна (о программе, выход, поиск, переход к строке, git push и т.д.).
-
 use super::*;
 use crate::version;
 
@@ -68,7 +66,6 @@ impl App {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
             } else if discard_all {
-                // Сбрасываем флаги dirty, чтобы при следующем кадре close_requested() пропустил выход
                 for t in &mut self.tabs {
                     t.dirty = false;
                 }
@@ -86,7 +83,7 @@ impl App {
 
             let url = "https://github.com/K1sh-M1sh-Studio/RustCode";
             if let Err(_e) = open::that(url) {
-                eprintln!("Не удалось открыть сайт GitHub");
+                eprintln!("The GitHub website could not be opened.");
             }
         }
 
@@ -94,7 +91,7 @@ impl App {
             self.show_issues = false;
             let url = "https://github.com/K1sh-M1sh-Studio/RustCode/issues/new";
             if let Err(_e) = open::that(url) {
-                eprintln!("Не удалось загрузить страницу!");
+                eprintln!("The page failed to load!");
             }
         }
 
@@ -102,7 +99,7 @@ impl App {
             self.show_known_bugs = false;
             let url = "https://github.com/K1sh-M1sh-Studio/RustCode/issues";
             if let Err(_e) = open::that(url) {
-                eprint!("Не удалось загрузить страницу!");
+                eprint!("The page failed to load!");
             }
         }
     }
@@ -129,7 +126,7 @@ impl App {
                     }
                     if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
                         trigger_find = true;
-                        r.request_focus(); // Возвращаем фокус обратно в поле, чтобы можно было жать Enter снова
+                        r.request_focus();
                     }
                 });
 
@@ -158,15 +155,13 @@ impl App {
                                 let sel_start = tab.text[..byte_pos].chars().count();
                                 let sel_end = sel_start + self.find_text.chars().count();
 
-                                // Берём существующее состояние или создаём новое, чтобы точно записать курсор
                                 let mut st = egui::TextEdit::load_state(ctx, id).unwrap_or_default();
                                 st.cursor.set_char_range(Some(CCursorRange::two(
-                                    CCursor::new(sel_end),   // сюда встанет курсор (конец слова)
-                                    CCursor::new(sel_start), // отсюда начнётся выделение (начало слова)
+                                    CCursor::new(sel_end),
+                                    CCursor::new(sel_start),
                                 )));
                                 st.store(ctx, id);
 
-                                // Переводим фокус на редактор, чтобы egui подсветил выделение и показал курсор
                                 ctx.memory_mut(|m| m.request_focus(id));
 
                                 self.scroll_to_char = Some(sel_start);
@@ -232,7 +227,6 @@ impl App {
             if should_goto {
                 if let Some(tab) = self.tabs.get(self.active) {
                     let id = egui::Id::new(("editor", tab.uid));
-                    // Начало нужной строки; если такой строки нет - конец файла
                     let byte_pos = if self.goto_line <= 1 {
                         0
                     } else {
@@ -311,7 +305,6 @@ impl App {
         else if cancel { self.new_entry = None; }
     }
 
-    /// Окно "git push не удался" с кнопкой "Все равно продолжить" (push --force-with-lease).
     pub(crate) fn dialog_push_failed(&mut self, ctx: &egui::Context) {
         let Some(p) = self.push_failed.clone() else { return };
         let (mut go, mut cancel) = (false, false);

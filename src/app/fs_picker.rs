@@ -1,9 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Выбор файла или папки.
-//! На ПК открывается системный диалог (rfd), на Android - собственный диалог в окне приложения.
-
 #![allow(dead_code)]
 
 use super::*;
@@ -45,7 +42,6 @@ impl FsPicker {
                     }
                     self.entries.push((name, is_dir));
                 }
-                // Папки сверху, дальше по алфавиту
                 self.entries.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.to_lowercase().cmp(&b.0.to_lowercase())));
             }
             Err(e) => self.error = Some(e.to_string()),
@@ -87,7 +83,6 @@ impl App {
         }
     }
 
-    /// «Сохранить как» для вкладки без файла (только Android; на ПК это делает rfd в `save_tab`).
     #[cfg(target_os = "android")]
     pub(crate) fn pick_save_file(&mut self, tab: usize) {
         let d = self.picker_start_dir();
@@ -95,7 +90,6 @@ impl App {
         self.picker = Some(FsPicker::new(PickKind::SaveFile { tab }, d, name));
     }
 
-    /// Диалог выбора файла/папки (рисуется, пока `self.picker` не пуст).
     pub(crate) fn ui_picker(&mut self, ctx: &egui::Context) {
         let Some(mut st) = self.picker.take() else { return };
         if st.loaded.as_ref() != Some(&st.dir) {

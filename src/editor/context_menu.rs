@@ -1,9 +1,6 @@
 /* K1sh-M1sh Members - License MIT */
 /* © 2026, K1sh-M1sh Members */
 
-//! Контекстное меню редактора (правая кнопка мыши):
-//! отменить / повторить, вырезать, копировать, вставить, удалить, выделить всё, поиск, переход к строке.
-
 use crate::i18n::Loc;
 use crate::util::{byte_idx, cursor_range, replace_range};
 use eframe::egui::text::{CCursor, CCursorRange};
@@ -34,22 +31,17 @@ fn ctrl(key: &str) -> String {
     }
 }
 
-// У K1sh-M1sh'а нет устройства на MacOS, он не может проверить(
-
-/// Запоминает выделение в момент открытия меню (клик по пункту может увести фокус из редактора).
 pub fn remember_selection(ctx: &egui::Context, id: egui::Id) {
     let sel = cursor_range(ctx, id);
     ctx.data_mut(|d| d.insert_temp::<Option<(usize, usize)>>(sel_key(id), sel));
 }
 
-/// Выделение (в символах), с которым работает меню: запомненное или текущее.
 pub fn selection(ctx: &egui::Context, id: egui::Id) -> Option<(usize, usize)> {
     ctx.data(|d| d.get_temp::<Option<(usize, usize)>>(sel_key(id)))
         .flatten()
         .or_else(|| cursor_range(ctx, id))
 }
 
-/// Показывает меню по ПКМ на `resp` и возвращает выбранное действие.
 pub fn show(resp: &egui::Response, loc: &Loc, readonly: bool, has_selection: bool) -> Option<EditAction> {
     let mut picked: Option<EditAction> = None;
     let _ = resp.context_menu(|ui| {
@@ -77,8 +69,6 @@ pub fn show(resp: &egui::Response, loc: &Loc, readonly: bool, has_selection: boo
     picked
 }
 
-/// Применяет действие, меняющее текст или выделение. Возвращает `true`, если текст изменился.
-/// Undo/Redo, поиск и переход к строке обрабатываются снаружи.
 pub fn apply(action: EditAction, ctx: &egui::Context, id: egui::Id, text: &mut String, readonly: bool) -> bool {
     let n = text.chars().count();
     let (a, b) = selection(ctx, id).map(|(a, b)| (a.min(n), b.min(n))).unwrap_or((n, n));
@@ -124,8 +114,6 @@ pub fn apply(action: EditAction, ctx: &egui::Context, id: egui::Id, text: &mut S
     changed
 }
 
-/// Отправляет в редактор Ctrl+Z / Ctrl+Shift+Z (у `TextEdit` свой стек отмены).
-/// Вызывать до отрисовки `TextEdit` в кадре.
 pub fn send_undo(ctx: &egui::Context, id: egui::Id, redo: bool) {
     let modifiers = if redo { Modifiers::COMMAND.plus(Modifiers::SHIFT) } else { Modifiers::COMMAND };
     ctx.memory_mut(|m| m.request_focus(id));

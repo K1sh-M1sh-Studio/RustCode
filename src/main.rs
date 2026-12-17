@@ -9,6 +9,5 @@ fn main() -> eframe::Result<()> {
     rustcode::run_desktop()
 }
 
-// На Android точка входа - `android_main` в lib.rs
 #[cfg(target_os = "android")]
 fn main() {}

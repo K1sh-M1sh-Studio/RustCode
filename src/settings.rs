@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 use crate::i18n::Language;
 
 pub fn config_dir() -> PathBuf {
-    // Android: закрытая папка приложения
     if let Some(d) = crate::platform::android_data_dir() {
         return d.join("config");
     }
@@ -63,7 +62,7 @@ pub struct Settings {
     pub insert_spaces: bool,
     pub word_wrap: bool,
     pub line_numbers: bool,
-    pub indent_guides: bool, // <-- НОВОЕ
+    pub indent_guides: bool,
     pub theme: String,
     pub auto_save: bool,
     pub trim_trailing_whitespace: bool,
@@ -83,7 +82,7 @@ impl Default for Settings {
             insert_spaces: true,
             word_wrap: false,
             line_numbers: true,
-            indent_guides: true, // <-- Включено по умолчанию
+            indent_guides: true,
             theme: "base16-ocean.dark".into(),
             auto_save: false,
             trim_trailing_whitespace: false,

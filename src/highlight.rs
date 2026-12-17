@@ -1,4 +1,5 @@
-//! Инкрементальная подсветка.
+/* K1sh-M1sh Members - License MIT */
+/* © 2026, K1sh-M1sh Members */
 
 use eframe::egui::{text::LayoutJob, Color32, FontId, TextFormat};
 use std::collections::hash_map::DefaultHasher;

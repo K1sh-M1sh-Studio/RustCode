@@ -328,13 +328,13 @@ fn key_bytes(key: Key, m: &Modifiers, app_cursor: bool) -> Option<Vec<u8>> {
                 if n.len() == 1 && n.as_bytes()[0].is_ascii_uppercase() {
                     let c = n.as_bytes()[0].to_ascii_lowercase();
 
-                    // Если нажат Ctrl+C БЕЗ Shift — отправляем SIGINT (прерывание)
+                    // If Ctrl+C is pressed WITHOUT Shift, send SIGINT (interruption).
                     if c == b'c' && !m.shift {
                         return Some(vec![3]);
                     }
 
-                    // Если нажат Ctrl+Shift+C / Ctrl+Shift+V — возвращаем None,
-                    // чтобы egui сам сделал Copy/Paste
+                    // If Ctrl+Shift+C / Ctrl+Shift+V is pressed, return None,
+                    // so that egui can handle the Copy/Paste itself.
                     if matches!(c, b'c' | b'x' | b'v') {
                         return None;
                     }
