@@ -4,7 +4,7 @@ Trusting the folder (Folder Trust) is necessary to protect your computer from ma
 
 By default, trusting the folder is set to “No Trust,” so that you don’t run unverified code.
 
-<img src="Documentation/images/banner_trust_folder.png">
+<img src="images/banner_trust_folder.png">
 
 You can change your decision at any time: either start trusting again or stop.
 
