@@ -37,6 +37,8 @@ impl Language {
 #[derive(Clone, Debug, Deserialize)]
 pub struct Loc {
     pub ready: String,
+    pub running: String,
+    pub stop_run: String,
     pub loading: String,
     pub menu: String,
     pub small_screen: String,

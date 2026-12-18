@@ -78,3 +78,36 @@ pub fn touch_style(s: &mut egui::Style) {
     s.interaction.interact_radius = 8.0;
     s.animation_time = 0.0;
 }
+
+/// Opens a web page in the default browser. `open::that` does not work on Android
+/// (it needs the `am` command), so the system browser is started through JNI by `webbrowser`.
+#[cfg(target_os = "android")]
+pub fn open_url(url: &str) -> bool {
+    webbrowser::open(url).is_ok()
+}
+
+#[cfg(not(target_os = "android"))]
+pub fn open_url(url: &str) -> bool {
+    open::that(url).is_ok()
+}
+
+/// If Android reports a pixel density of 1.0 on a high-resolution phone screen, all text is rendered
+/// at low resolution and looks pixelated. In that case the scale is derived from the screen size.
+#[cfg(target_os = "android")]
+pub fn fix_scale(ctx: &egui::Context) {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static DONE: AtomicBool = AtomicBool::new(false);
+    let size = ctx.screen_rect().size();
+    if size.x <= 1.0 || DONE.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    let ppp = ctx.pixels_per_point();
+    let min_px = size.x.min(size.y) * ppp;
+    log::info!("RustCode: pixels_per_point = {ppp}, screen = {}x{} px", size.x * ppp, size.y * ppp);
+    if ppp < 1.3 && size.x.min(size.y) > 700.0 && min_px <= 1600.0 {
+        ctx.set_pixels_per_point((min_px / 411.0).clamp(1.5, 3.5));
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+pub fn fix_scale(_ctx: &egui::Context) {}

@@ -89,6 +89,8 @@ pub(crate) enum Msg {
     OpenText { title: String, text: String, ext: String },
     AutosaveDone { uid: u64, result: Result<(), String> },
     PushFailed(PushFail),
+    RunText(String),
+    RunDone { result: Result<std::process::ExitStatus, String> },
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -201,6 +203,9 @@ pub(crate) struct App {
     restoring_cursors: bool,
 
     tx: Sender<Msg>,
+    ctx: egui::Context,
+    running: bool,
+    run_pid: Option<u32>,
     rx: Receiver<Msg>,
 
     md_cache: egui_commonmark::CommonMarkCache,
@@ -211,6 +216,8 @@ impl App {
         let user: Settings = settings::load_json(&settings::user_settings_path());
         let loc = Loc::load(user.language);
         egui_extras::install_image_loaders(&cc.egui_ctx);
+        #[cfg(target_os = "android")]
+        crate::fonts::install(&cc.egui_ctx);
 
         #[cfg(debug_assertions)]
         cc.egui_ctx.all_styles_mut(|s| s.debug.show_unaligned = false);
@@ -291,6 +298,9 @@ impl App {
             session: SessionData::load(),
             restoring_cursors: true,
             tx,
+            ctx: cc.egui_ctx.clone(),
+            running: false,
+            run_pid: None,
             rx,
             md_cache: egui_commonmark::CommonMarkCache::default(),
         };
@@ -323,6 +333,7 @@ impl eframe::App for App {
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.pump();
+        platform::fix_scale(ctx);
         self.apply_theme(ctx);
 
         if self.loading.is_some() {

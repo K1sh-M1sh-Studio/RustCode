@@ -31,9 +31,10 @@ portable-pty = "0.8"
 arboard = { version = "3", default-features = false }
 
 [target.'cfg(target_os = "android")'.dependencies]
-eframe = { version = "0.31", features = ["android-native-activity"] }
+eframe = { version = "0.31", default-features = false, features = ["android-native-activity", "wgpu", "default_fonts"] }
 android-activity = { version = "0.6", features = ["native-activity"] }
 android_logger = "0.14"
+webbrowser = "1"
 log = "0.4"
 
 [build-dependencies]
@@ -55,6 +56,7 @@ target_sdk_version = 34
 
 [package.metadata.android.application]
 label = "RustCode"
+theme = "@android:style/Theme.DeviceDefault.NoActionBar"
 
 [package.metadata.android.application.activity]
 config_changes = "orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|density"

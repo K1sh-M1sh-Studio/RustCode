@@ -82,7 +82,7 @@ impl App {
             self.show_github = false;
 
             let url = "https://github.com/K1sh-M1sh-Studio/RustCode";
-            if let Err(_e) = open::that(url) {
+            if !platform::open_url(url) {
                 eprintln!("The GitHub website could not be opened.");
             }
         }
@@ -90,7 +90,7 @@ impl App {
         if self.show_issues {
             self.show_issues = false;
             let url = "https://github.com/K1sh-M1sh-Studio/RustCode/issues/new";
-            if let Err(_e) = open::that(url) {
+            if !platform::open_url(url) {
                 eprintln!("The page failed to load!");
             }
         }
@@ -98,7 +98,7 @@ impl App {
         if self.show_known_bugs {
             self.show_known_bugs = false;
             let url = "https://github.com/K1sh-M1sh-Studio/RustCode/issues";
-            if let Err(_e) = open::that(url) {
+            if !platform::open_url(url) {
                 eprint!("The page failed to load!");
             }
         }

@@ -1,0 +1,1 @@
+adb logcat -c; adb shell monkey -p com.k1shm1sh.rustcode -c android.intent.category.LAUNCHER 1; Start-Sleep -Seconds 2; adb logcat -d -v time > E:\RustCode\android_crash.log

@@ -13,6 +13,9 @@ impl App {
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F1)) { self.show_about = true; }
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F8)) { self.show_github = true; }
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F2)) { self.show_settings = true; }
+        if ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, Key::F5)) {
+            self.stop_command();
+        }
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F5)) {
             let run_cmd = self.project.run_command.clone().unwrap_or_default();
             self.run_command(&run_cmd, false);

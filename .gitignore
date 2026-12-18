@@ -9,3 +9,5 @@ target/
 .vs/
 *.keystore
 secret_rustore.txt
+*.log
+*.logs

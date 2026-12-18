@@ -45,6 +45,35 @@ impl App {
                 }
                 Msg::OpenText { title, text, ext } => self.open_virtual(title, text, ext),
                 Msg::PushFailed(p) => self.push_failed = Some(p),
+                Msg::RunText(s) => {
+                    self.output_log.push_str(&s);
+                    // Very long output would slow the panel down: keep only the tail
+                    if self.output_log.len() > 4_000_000 {
+                        let cut = self.output_log.len() - 3_000_000;
+                        let cut = (cut..).find(|&i| self.output_log.is_char_boundary(i)).unwrap_or(cut);
+                        self.output_log.drain(..cut);
+                    }
+                }
+                Msg::RunDone { result } => {
+                    self.running = false;
+                    self.run_pid = None;
+                    match result {
+                        Ok(st) => {
+                            let has_warnings = self.output_log.to_lowercase().contains("warning");
+                            self.status = if !st.success() {
+                                self.loc.unsuccessfully_start.clone()
+                            } else if has_warnings {
+                                self.loc.warning_start.to_string()
+                            } else {
+                                self.loc.successfully_start.clone()
+                            };
+                        }
+                        Err(e) => {
+                            self.output_log.push_str(&format!("{}: {}\n", &self.loc.unsuccessfully_start, e));
+                            self.status = self.loc.unsuccessfully_start.clone();
+                        }
+                    }
+                }
             }
         }
     }

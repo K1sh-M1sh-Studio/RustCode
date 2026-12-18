@@ -1,5 +1,7 @@
 {
   "ready": "Ready",
+  "running": "Running…",
+  "stop_run": "Stop",
   "loading": "Loading...",
   "menu": "Menu",
   "small_screen": "The screen is small",

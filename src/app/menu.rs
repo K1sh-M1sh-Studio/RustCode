@@ -155,6 +155,10 @@ impl App {
                 self.run_command(&build_cmd, true);
                 ui.close_menu();
             }
+            if ui.add_enabled(self.running, egui::Button::new(&self.loc.stop_run)).clicked() {
+                self.stop_command();
+                ui.close_menu();
+            }
         });
         ui.menu_button(&self.loc.reference, |ui| {
             if ui.button(&self.loc.about).clicked() { self.show_about = true; ui.close_menu(); }
@@ -202,6 +206,12 @@ impl App {
                 if ui.button(&self.loc.compil).on_hover_text(&self.loc.compil_hover).clicked() {
                     let build_cmd = self.project.build_command.clone().unwrap_or_default();
                     self.run_command(&build_cmd, true);
+                }
+                if self.running {
+                    let stop = egui::Button::new(RichText::new(format!("■ {}", self.loc.stop_run)).color(Color32::from_rgb(0xE0, 0x4B, 0x4B)));
+                    if ui.add(stop).clicked() {
+                        self.stop_command();
+                    }
                 }
             });
             });

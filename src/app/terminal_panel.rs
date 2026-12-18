@@ -30,7 +30,7 @@ impl App {
                         if ui.small_button(&self.loc.clearning_btn).clicked() { self.output_log.clear(); }
                         if ui.small_button(&self.loc.hide_btn).clicked() { self.show_output = false; }
                     });
-                    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                    egui::ScrollArea::vertical().auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
                         ui.add(egui::Label::new(RichText::new(&self.output_log).monospace().small()).selectable(true));
                     });
                 });
