@@ -29,8 +29,10 @@ impl App {
         self.load_project();
         self.recompute();
         self.git_dirty = true;
-        self.show_side = true;
-        self.side = Side::Explorer;
+        self.todos.clear();
+        self.todo_gen += 1;
+        self.todo_force = true;
+        self.show_panel(Side::Explorer);
     }
 
     pub(crate) fn apply_theme(&mut self, ctx: &egui::Context) {

@@ -28,7 +28,7 @@ impl Language {
     pub fn label(&self) -> &'static str {
         match self {
             Language::En => "English",
-            Language::Ru => "Русский",
+            Language::Ru => "Русский"
         }
     }
 }
@@ -198,7 +198,15 @@ pub struct Loc {
     pub compil_hover: String,
     pub idea_button: String,
     pub idea_hover: String,
-    pub known_bugs: String
+    pub known_bugs: String,
+    pub todo_title: String,
+    pub todo_empty: String,
+    pub todo_scanning: String,
+    pub todo_need_folder: String,
+    pub todo_filter_hint: String,
+    pub todo_refresh_hover: String,
+    pub detach_panel: String,
+    pub dock_panel: String
 }
 
 impl Loc {

@@ -21,9 +21,9 @@ impl App {
 
     pub(crate) fn ui_terminal(&mut self, ctx: &egui::Context) {
         if self.show_output {
-            egui::TopBottomPanel::bottom("output_panel")
+            let out = egui::TopBottomPanel::bottom("output_panel")
                 .resizable(true)
-                .default_height(if self.compact { 110.0 } else { 150.0 })
+                .default_height(if self.compact { 110.0 } else { self.layout.output_height })
                 .show(ctx, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&self.loc.output_text).small().strong());
@@ -34,6 +34,7 @@ impl App {
                         ui.add(egui::Label::new(RichText::new(&self.output_log).monospace().small()).selectable(true));
                     });
                 });
+            if !self.compact { self.layout.output_height = out.response.rect.height(); }
         }
 
         if !self.show_terminal {
@@ -43,9 +44,9 @@ impl App {
         if self.trusted && self.terminals.is_empty() && self.term_error.is_none() {
             self.new_terminal(ctx);
         }
-        egui::TopBottomPanel::bottom("terminal")
+        let out = egui::TopBottomPanel::bottom("terminal")
             .resizable(true)
-            .default_height(if self.compact { 160.0 } else { 260.0 })
+            .default_height(if self.compact { 160.0 } else { self.layout.terminal_height })
             .min_height(100.0)
             .show(ctx, |ui| {
                 let mut close = None;
@@ -79,6 +80,7 @@ impl App {
                     self.term_focused = false;
                 }
             });
+        if !self.compact { self.layout.terminal_height = out.response.rect.height(); }
         if self.want_new_term {
             self.want_new_term = false;
             if self.trusted {

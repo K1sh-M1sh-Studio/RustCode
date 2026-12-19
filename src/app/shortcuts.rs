@@ -49,8 +49,9 @@ impl App {
         }
 
         let cs = Modifiers::COMMAND.plus(Modifiers::SHIFT);
-        if ctx.input_mut(|i| i.consume_key(cs, Key::G)) { self.show_side = true; self.side = Side::Git; }
-        if ctx.input_mut(|i| i.consume_key(cs, Key::E)) { self.show_side = true; self.side = Side::Explorer; }
+        if ctx.input_mut(|i| i.consume_key(cs, Key::G)) { self.show_panel(Side::Git); }
+        if ctx.input_mut(|i| i.consume_key(cs, Key::E)) { self.show_panel(Side::Explorer); }
+        if ctx.input_mut(|i| i.consume_key(cs, Key::T)) { self.show_panel(Side::Todo); }
         if ctx.input_mut(|i| i.consume_key(cs, Key::O)) {
             self.pick_open_folder();
         }

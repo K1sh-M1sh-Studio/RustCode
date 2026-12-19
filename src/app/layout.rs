@@ -7,28 +7,32 @@ use super::*;
 impl App {
     pub(crate) fn ui_sidebar(&mut self, ctx: &egui::Context) {
         if !self.show_side { return; }
+        let docked = self.docked_panels();
+        if docked.is_empty() { return; }
+        if !docked.contains(&self.side) { self.side = docked[0]; }
+
         let panel = egui::SidePanel::left("side");
         let panel = if self.compact {
             panel.resizable(false).exact_width(ctx.screen_rect().width())
         } else {
-            panel.resizable(true).default_width(270.0)
+            panel.resizable(true).default_width(self.layout.side_width)
         };
-        panel.show(ctx, |ui| {
-            let n = match &self.git {
-                Some(git::Status::Repo(s)) => s.files.len(),
-                _ => 0,
-            };
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.side, Side::Explorer, &self.loc.file);
-                let t = if n > 0 { format!("Git ({n})") } else { "Git".to_string() };
-                ui.selectable_value(&mut self.side, Side::Git, t);
-            });
+        let out = panel.show(ctx, |ui| {
+            self.panel_tabs(ui, &docked);
             ui.separator();
             match self.side {
                 Side::Explorer => self.explorer_ui(ui),
                 Side::Git => self.git_ui(ui),
+                Side::Todo => self.todo_ui(ui),
             }
         });
+
+        if !self.compact {
+            let w = out.response.rect.width();
+            if (w - self.layout.side_width).abs() > 1.5 {
+                self.layout.side_width = w;
+            }
+        }
     }
 
     pub(crate) fn ui_tabs(&mut self, ctx: &egui::Context) {

@@ -161,5 +161,13 @@
   "compil_hover": "Run the compilation from the editor!",
   "idea_button": "Do you have an idea?",
   "idea_hover": "Your idea is worth implementing! Talk about them!",
-  "known_bugs": "Known Bugs"
+  "known_bugs": "Known Bugs",
+  "todo_title": "TODO",
+  "todo_empty": "No `// todo: ...` comments found",
+  "todo_scanning": "Scanning...",
+  "todo_need_folder": "Open a folder to see its TODO list",
+  "todo_filter_hint": "Filter",
+  "todo_refresh_hover": "Refresh the list",
+  "detach_panel": "Detach into a window",
+  "dock_panel": "Dock"
 }

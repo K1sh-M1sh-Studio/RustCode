@@ -56,8 +56,17 @@
 3. [Комманды для запуска](Documentation/command_to_start.md)
 4. [Доверие к папке и к его подпапкам](Documentation/trust.md)
 
+### Документация для разработчиков:
+1. [Сборка RustCode из исходного кода](Documentation/ForDevelopers/first_step.md)
+2. [Архитектура проекта и его файлы](Documentation/ForDevelopers/ProjectArchitecture)
+3. [Языки и локализация программы](Documentation/ForDevelopers/lang.md)
+4. [Компиляция проекта](Documentation/ForDevelopers/build.md)
+
 ## Удачного кодинга!
 
 <img src="images/Banner.png">
 
 **Разработанно и спроектированно**: K1sh-M1sh - help.k1shm1sh@gmail.com (@k1shm1sh25, [Twitter](https://x.com/K1shM1sh122))
+
+---
+License: [**MIT**](LICENSE)

@@ -52,6 +52,17 @@ English | [Русский](readme.ru.md)
 3. [Commands to launch the program](Documentation/command_to_start.md)
 4. [Trusting the folder and its subfolders](Documentation/trust.md)
 
+### Documentation for Developers:
+1. [Building RustCode from source code](Documentation/ForDevelopers/first_step.md)
+2. [Project architecture and its files](Documentation/ForDevelopers/ProjectArchitecture.md)
+3. [Languages and program localization](Documentation/ForDevelopers/lang.md)
+4. [Project compilation](Documentation/ForDevelopers/build.md)
+
 ## Happy coding!
 
 <img src="images/Banner.png">
+
+**Developed and designed by**: K1sh-M1sh - help.k1shm1sh@gmail.com (@k1shm1sh25, [Twitter](https://x.com/K1shM1sh122))
+
+---
+License: [**MIT**](LICENSE)

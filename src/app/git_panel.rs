@@ -87,7 +87,7 @@ impl App {
 
                 let staged: Vec<&git::GitFile> = st.files.iter().filter(|f| f.staged()).collect();
                 let changes: Vec<&git::GitFile> = st.files.iter().filter(|f| f.unstaged()).collect();
-                egui::ScrollArea::vertical().auto_shrink([false, false]).max_height(ui.available_height() - 90.0).show(ui, |ui| {
+                egui::ScrollArea::vertical().auto_shrink([false, false]).max_height((ui.available_height() - 90.0).max(60.0)).show(ui, |ui| {
                     egui::CollapsingHeader::new(format!("{} ({})", &self.loc.in_index, staged.len())).default_open(true).show(ui, |ui| {
                         for f in &staged {
                             ui.horizontal(|ui| {

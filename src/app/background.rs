@@ -40,11 +40,18 @@ impl App {
                         }
                         self.status = format!("{} {e}", &self.loc.error_autosave);
                     } else {
+                        self.todo_dirty = true;
                         self.status = format!("{}", &self.loc.save);
                     }
                 }
                 Msg::OpenText { title, text, ext } => self.open_virtual(title, text, ext),
                 Msg::PushFailed(p) => self.push_failed = Some(p),
+                Msg::Todos { scan_id, items } => {
+                    self.todo_scanning = false;
+                    if scan_id == self.todo_gen {
+                        self.todos = items;
+                    }
+                }
                 Msg::RunText(s) => {
                     self.output_log.push_str(&s);
                     // Very long output would slow the panel down: keep only the tail

@@ -47,6 +47,7 @@ impl App {
     }
 
     fn restore_session(&mut self) {
+        let keep = (self.layout.clone(), self.show_side, self.side);
         if let Some(root) = self.session.root.clone() {
             if root.exists() {
                 self.set_root(root);
@@ -66,6 +67,9 @@ impl App {
                 }
             }
         }
+        self.layout = keep.0;
+        self.show_side = keep.1;
+        self.side = keep.2;
         if let Some(p) = self.startup_arg.take() {
             if p.is_dir() {
                 self.set_root(p);

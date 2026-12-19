@@ -139,12 +139,17 @@ impl App {
                 ui.close_menu();
             }
         });
-        ui.menu_button(&self.loc.view, |ui| {
-            if ui.button(&loc.sidebar).clicked() { self.show_side = !self.show_side; ui.close_menu(); }
-            if ui.button(&self.loc.terminal).clicked() { self.show_terminal = !self.show_terminal; ui.close_menu(); }
-            if ui.button(&self.loc.output).clicked() { self.show_output = !self.show_output; ui.close_menu(); }
-        });
-        ui.menu_button(&loc.start_bar, |ui| {
+            let loc = self.loc.clone();
+            ui.menu_button(&loc.view, |ui| {
+                if ui.button(&loc.sidebar).clicked() { self.show_side = !self.show_side; ui.close_menu(); }
+                if ui.button(&loc.terminal).clicked() { self.show_terminal = !self.show_terminal; ui.close_menu(); }
+                if ui.button(&loc.output).clicked() { self.show_output = !self.show_output; ui.close_menu(); }
+                ui.separator();
+                if ui.button(&loc.file).clicked() { self.show_panel(Side::Explorer); ui.close_menu(); }
+                if ui.button("Git").clicked() { self.show_panel(Side::Git); ui.close_menu(); }
+                if ui.button(&loc.todo_title).clicked() { self.show_panel(Side::Todo); ui.close_menu(); }
+            });
+                ui.menu_button(&loc.start_bar, |ui| {
             if ui.button(&self.loc.start_btn).clicked() {
                 let run_cmd = self.project.run_command.clone().unwrap_or_default();
                 self.run_command(&run_cmd, false);
@@ -263,8 +268,7 @@ impl App {
                     });
 
                     if response.response.interact(egui::Sense::click()).clicked() {
-                        self.show_side = true;
-                        self.side = Side::Git;
+                        self.show_panel(Side::Git);
                     }
 
                     ui.separator();

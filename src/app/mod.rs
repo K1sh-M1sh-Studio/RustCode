@@ -12,13 +12,17 @@ mod git_ops;
 mod git_panel;
 mod layout;
 mod menu;
+mod panels;
 mod settings_dialog;
 mod shortcuts;
 mod terminal_panel;
+mod todo;
 mod startup;
 mod vs_style;
 mod workspace;
 
+use panels::LayoutData;
+use todo::TodoItem;
 use crate::editor::Autocomplete;
 use crate::i18n::{Language, Loc};
 use crate::settings::{ProjectSettings, SessionData, Settings, TrustStore};
@@ -91,12 +95,22 @@ pub(crate) enum Msg {
     PushFailed(PushFail),
     RunText(String),
     RunDone { result: Result<std::process::ExitStatus, String> },
+    Todos { scan_id: u64, items: Vec<TodoItem> },
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Side {
     Explorer,
     Git,
+    Todo,
+}
+
+impl Side {
+    pub(crate) const ALL: [Side; 3] = [Side::Explorer, Side::Git, Side::Todo];
+
+    pub(crate) fn idx(self) -> usize {
+        self as usize
+    }
 }
 
 pub(crate) struct Entry {
@@ -209,6 +223,20 @@ pub(crate) struct App {
     rx: Receiver<Msg>,
 
     md_cache: egui_commonmark::CommonMarkCache,
+
+    layout: LayoutData,
+    layout_saved: LayoutData,
+    layout_save_at: Instant,
+    place_panel: [Option<egui::Pos2>; 3],
+    raise_panel: Option<Side>,
+
+    todos: Vec<TodoItem>,
+    todo_filter: String,
+    todo_dirty: bool,
+    todo_force: bool,
+    todo_scanning: bool,
+    todo_last: Instant,
+    todo_gen: u64,
 }
 
 impl App {
@@ -223,6 +251,8 @@ impl App {
         cc.egui_ctx.all_styles_mut(|s| s.debug.show_unaligned = false);
 
         let (tx, rx) = channel();
+        let layout = LayoutData::load();
+        let (l_side_shown, l_side, l_term) = (layout.show_side, layout.side, layout.show_terminal);
         let app = Self {
             eff: user.clone(),
             status: loc.ready.clone(),
@@ -246,8 +276,8 @@ impl App {
             new_entry: None,
             ss: SyntaxSet::default(),
             themes: ThemeSet::default(),
-            show_side: !platform::IS_ANDROID,
-            side: Side::Explorer,
+            show_side: !platform::IS_ANDROID && l_side_shown,
+            side: l_side,
             dir_cache: HashMap::new(),
             git: None,
             git_busy: false,
@@ -259,7 +289,7 @@ impl App {
             new_branch: String::new(),
             confirm_discard: None,
             push_failed: None,
-            show_terminal: false,
+            show_terminal: !platform::IS_ANDROID && l_term,
             terminals: vec![],
             term_active: 0,
             term_error: None,
@@ -303,6 +333,20 @@ impl App {
             run_pid: None,
             rx,
             md_cache: egui_commonmark::CommonMarkCache::default(),
+
+            layout_saved: layout.clone(),
+            layout,
+            layout_save_at: Instant::now(),
+            place_panel: [None; 3],
+            raise_panel: None,
+
+            todos: Vec::new(),
+            todo_filter: String::new(),
+            todo_dirty: true,
+            todo_force: false,
+            todo_scanning: false,
+            todo_last: Instant::now(),
+            todo_gen: 0,
         };
 
         app
@@ -351,22 +395,24 @@ impl eframe::App for App {
         if self.compact && self.show_side && tab_state != self.last_tab_state {
             self.show_side = false;
         }
+        if tab_state != self.last_tab_state || self.session.root != self.root {
+            self.save_session();
+        }
         self.last_tab_state = tab_state;
 
         self.shortcuts(ctx);
         self.autosave();
         self.poll_git(ctx);
+        self.poll_todos(ctx);
 
         if ctx.input(|i| i.viewport().close_requested()) {
+            self.sync_layout(true);
             let has_dirty = self.tabs.iter().any(|t| t.dirty && !t.readonly);
             if has_dirty {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 self.confirm_exit = true;
             } else {
-                self.session.root = self.root.clone();
-                self.session.tabs = self.tabs.iter().filter_map(|t| t.path.clone()).collect();
-                self.session.active = self.tabs.iter().take(self.active).filter(|t| t.path.is_some()).count();
-                self.session.save();
+                self.save_session();
             }
         }
 
@@ -380,9 +426,12 @@ impl eframe::App for App {
             self.ui_tabs(ctx);
             self.ui_central(ctx);
         }
+        self.ui_floating_panels(ctx);
         self.ui_dialogs(ctx);
         self.ui_picker(ctx);
         platform::sync_soft_keyboard(ctx);
+
+        self.sync_layout(false);
 
         ctx.request_repaint_after(Duration::from_secs(1));
 

@@ -161,5 +161,13 @@
   "compil_hover": "Запустите компиляцию из редактора!",
   "idea_button": "Есть идеи?",
   "idea_hover": "Ваши идеи стоят реальизации! Говорите о них!",
-  "known_bugs": "Известные баги"
+  "known_bugs": "Известные баги",
+  "todo_title": "TODO",
+  "todo_empty": "Комментарии `// todo: ...` не найдены",
+  "todo_scanning": "Поиск...",
+  "todo_need_folder": "Откройте папку, чтобы увидеть список TODO",
+  "todo_filter_hint": "Фильтр",
+  "todo_refresh_hover": "Обновить список",
+  "detach_panel": "Открепить в окно",
+  "dock_panel": "Закрепить"
 }

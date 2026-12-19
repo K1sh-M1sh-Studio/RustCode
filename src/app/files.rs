@@ -97,6 +97,7 @@ impl App {
                 tab.dirty = false;
                 self.status = format!("{} {}", &self.loc.save, p.display());
                 self.git_dirty = true;
+                self.todo_dirty = true;
                 self.update_suggestions();
             }
             Err(e) => self.status = format!("{} {e}", &self.loc.err_save),
@@ -167,6 +168,7 @@ impl App {
             Ok(_) => {
                 self.dir_cache.clear();
                 self.git_dirty = true;
+                self.todo_dirty = true;
                 self.update_suggestions();
                 if !is_dir { self.open_file(p); }
             }
