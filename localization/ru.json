@@ -169,5 +169,8 @@
   "todo_filter_hint": "Фильтр",
   "todo_refresh_hover": "Обновить список",
   "detach_panel": "Открепить в окно",
-  "dock_panel": "Закрепить"
+  "dock_panel": "Закрепить",
+  "task_logs": "Лог задачи",
+  "compil_status_bar": "Сборка: ",
+  "start_status_bar": "Запуск: "
 }

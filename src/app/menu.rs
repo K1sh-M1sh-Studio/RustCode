@@ -275,6 +275,41 @@ impl App {
                 }
 
                 ui.label(&self.status);
+                
+                let busy_text = if self.running {
+                    Some(self.active_task_title.clone())
+                } else if !self.active_task_title.is_empty() && self.task_done_at.is_none() {
+                    Some(self.active_task_title.clone())
+                } else {
+                    None
+                };
+                
+                let recently_done = self
+                    .task_done_at
+                    .map(|t| t.elapsed() < Duration::from_secs(4))
+                    .unwrap_or(false);
+                
+                if let Some(task_label) = busy_text {
+                    ui.separator();
+                    let resp = ui.horizontal(|ui| {
+                        ui.add(egui::Spinner::new().size(13.0).color(pal.status_text));
+                        ui.label(RichText::new(&task_label).color(pal.status_text));
+                    });
+                    if resp.response.interact(Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        self.show_task_window = !self.show_task_window;
+                    }
+                } else if recently_done && !self.output_log.is_empty() {
+                    ctx.request_repaint_after(Duration::from_millis(250));
+                    ui.separator();
+                    if ui.button(RichText::new(&self.loc.task_logs).color(pal.status_text)).clicked() {
+                        self.show_task_window = !self.show_task_window;
+                    }
+                }
+                
+                let recently_done = self
+                    .task_done_at
+                    .map(|t| t.elapsed() < Duration::from_secs(1))
+                    .unwrap_or(false);
 
                 if self.show_output && !self.compact {
                     let errors = self.output_log.lines().filter(|l| l.contains("error")).count();

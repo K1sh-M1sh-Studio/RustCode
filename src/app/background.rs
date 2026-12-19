@@ -21,6 +21,7 @@ impl App {
                     self.set_git(s);
                 }
                 Msg::GitDone { label, result } => {
+                    self.task_done_at = Some(Instant::now());
                     match result {
                         Ok(s) => {
                             if label == "commit" { self.commit_msg.clear(); }
@@ -64,6 +65,7 @@ impl App {
                 Msg::RunDone { result } => {
                     self.running = false;
                     self.run_pid = None;
+                    self.task_done_at = Some(Instant::now());
                     match result {
                         Ok(st) => {
                             let has_warnings = self.output_log.to_lowercase().contains("warning");

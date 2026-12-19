@@ -221,6 +221,10 @@ pub(crate) struct App {
     running: bool,
     run_pid: Option<u32>,
     rx: Receiver<Msg>,
+    
+    pub(crate) show_task_window: bool,
+    pub(crate) active_task_title: String,
+    pub(crate) task_done_at: Option<Instant>,
 
     md_cache: egui_commonmark::CommonMarkCache,
 
@@ -296,6 +300,10 @@ impl App {
             term_focused: false,
             want_new_term: false,
             term_counter: 0,
+            
+            show_task_window: false,
+            active_task_title: String::new(),
+            task_done_at: None,
 
             show_about: false,
             show_github: false,

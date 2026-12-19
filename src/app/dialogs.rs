@@ -76,6 +76,60 @@ impl App {
             }
         }
     }
+    
+    pub(crate) fn ui_task_window(&mut self, ctx: &egui::Context) {
+        if !self.show_task_window {
+            return;
+        }
+        let mut open = self.show_task_window;
+        egui::Window::new("Выполнение задачи")
+            .id(egui::Id::new("project_task_window"))
+            .open(&mut open)
+            .resizable(true)
+            .default_size(vec2(520.0, 320.0))
+            .min_width(300.0)
+            .min_height(180.0)
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    if self.running {
+                        ui.add(egui::Spinner::new().size(16.0));
+                        ui.strong(&self.active_task_title);
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            let stop = egui::Button::new(
+                                RichText::new(format!("■ {}", self.loc.stop_run))
+                                    .color(Color32::from_rgb(0xE0, 0x4B, 0x4B)),
+                            );
+                            if ui.add(stop).clicked() {
+                                self.stop_command();
+                            }
+                        });
+                    } else {
+                        ui.strong(if self.active_task_title.is_empty() {
+                            "Журнал выполнения"
+                        } else {
+                            &self.active_task_title
+                        });
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            if ui.small_button(&self.loc.clearning_btn).clicked() {
+                                self.output_log.clear();
+                            }
+                        });
+                    }
+                });
+                ui.separator();
+                egui::ScrollArea::vertical()
+                    .id_salt("task_window_scroll")
+                    .auto_shrink([false, false])
+                    .stick_to_bottom(true)
+                    .show(ui, |ui| {
+                        ui.add(
+                            egui::Label::new(RichText::new(&self.output_log).monospace().small())
+                                .selectable(true),
+                        );
+                    });
+            });
+        self.show_task_window = open;
+    }
 
     pub(crate) fn open_external_links(&mut self) {
         if self.show_github {

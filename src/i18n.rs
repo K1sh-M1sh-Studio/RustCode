@@ -206,7 +206,10 @@ pub struct Loc {
     pub todo_filter_hint: String,
     pub todo_refresh_hover: String,
     pub detach_panel: String,
-    pub dock_panel: String
+    pub dock_panel: String,
+    pub task_logs: String,
+    pub compil_status_bar: String,
+    pub start_status_bar: String
 }
 
 impl Loc {

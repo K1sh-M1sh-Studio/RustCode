@@ -99,8 +99,14 @@ impl App {
             }
         };
         self.running = true;
+        self.active_task_title = if is_build {
+            format!("{} {}", &self.loc.compil_status_bar, cmd)
+        } else {
+            format!("{} {}", &self.loc.start_status_bar, cmd)
+        };
         self.run_pid = Some(child.id());
         self.status = self.loc.running.clone();
+        self.task_done_at = None;
 
         // The editor stays responsive: output is streamed by reader threads, and a waiter thread reports the exit
         let tx = self.tx.clone();
@@ -126,6 +132,7 @@ impl App {
             let _ = tx.send(Msg::RunDone { result });
             ctx.request_repaint();
         });
+
     }
 
     /// Stops the running command together with the programs it started.

@@ -169,5 +169,8 @@
   "todo_filter_hint": "Filter",
   "todo_refresh_hover": "Refresh the list",
   "detach_panel": "Detach into a window",
-  "dock_panel": "Dock"
+  "dock_panel": "Dock",
+  "task_logs": "Task Logs",
+  "compil_status_bar": "Compil: ",
+  "start_status_bar": "Launch: "
 }

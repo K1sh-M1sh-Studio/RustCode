@@ -70,6 +70,8 @@ impl App {
             }
             GitAct::Op { label, args, top } => {
                 self.git_busy = true;
+                self.active_task_title = format!("Git: {label}");
+                self.task_done_at = None;
                 self.bg(ctx, move |tx| {
                     let a: Vec<&str> = args.iter().map(String::as_str).collect();
                     let r = git::run(&top, &a);
