@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 pub enum Language {
     En,
     Ru,
+    Uk,
 }
 
 impl Default for Language {
@@ -28,13 +29,15 @@ impl Language {
     pub fn label(&self) -> &'static str {
         match self {
             Language::En => "English",
-            Language::Ru => "Русский"
+            Language::Ru => "Русский",
+            Language::Uk => "Україський"
         }
     }
 }
 
 #[allow(dead_code)]
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)] // This is necessary so that Rust doesn’t panic when a translation string is missing and simply substitutes an empty string.
 pub struct Loc {
     pub ready: String,
     pub running: String,
@@ -209,7 +212,24 @@ pub struct Loc {
     pub dock_panel: String,
     pub task_logs: String,
     pub compil_status_bar: String,
-    pub start_status_bar: String
+    pub start_status_bar: String,
+    pub rename_label: String,
+    pub rename_text: String,
+    pub confirm_delete: String,
+    pub delete_file_text: String,
+    pub object_can_use: String,
+    pub task_comp: String,
+    pub ex_log: String,
+    pub copy_text: String,
+    pub rename_btn: String,
+    pub name_already: String,
+    pub update_btn_label: String,
+    pub update_available: String,
+    pub update_hover: String,
+    pub update_check: String,
+    pub update_latest: String,
+    pub update_failed: String,
+    pub update_checking: String
 }
 
 impl Loc {
@@ -217,6 +237,7 @@ impl Loc {
         let raw = match lang {
             Language::Ru => include_str!("../localization/ru.json"),
             Language::En => include_str!("../localization/en.json"),
+            Language::Uk => include_str!("../localization/uk.json"),
         };
         serde_json::from_str(raw).expect("Invalid localization JSON")
     }

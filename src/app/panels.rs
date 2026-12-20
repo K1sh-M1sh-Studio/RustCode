@@ -31,6 +31,9 @@ pub(crate) struct LayoutData {
     pub(crate) show_terminal: bool,
     pub(crate) terminal_height: f32,
     pub(crate) output_height: f32,
+    pub(crate) show_output: bool,
+    pub(crate) terminal_count: usize,
+    pub(crate) terminal_active: usize,
     pub(crate) panels: [PanelLayout; 3],
 }
 
@@ -43,6 +46,9 @@ impl Default for LayoutData {
             show_terminal: false,
             terminal_height: 260.0,
             output_height: 150.0,
+            show_output: false,
+            terminal_count: 1,
+            terminal_active: 0,
             panels: [PanelLayout::default(); 3],
         }
     }
@@ -69,6 +75,8 @@ impl LayoutData {
         if !ok(self.side_width, 120.0, 2000.0) { self.side_width = d.side_width; }
         if !ok(self.terminal_height, 60.0, 3000.0) { self.terminal_height = d.terminal_height; }
         if !ok(self.output_height, 60.0, 3000.0) { self.output_height = d.output_height; }
+        self.terminal_count = self.terminal_count.clamp(1, 8);
+        self.terminal_active = self.terminal_active.min(self.terminal_count - 1);
         for (p, dp) in self.panels.iter_mut().zip(d.panels.iter()) {
             if !ok(p.pos[0], 0.0, 8000.0) || !ok(p.pos[1], 0.0, 8000.0) { p.pos = dp.pos; }
             if !ok(p.size[0], 120.0, 4000.0) || !ok(p.size[1], 80.0, 4000.0) { p.size = dp.size; }
@@ -300,6 +308,11 @@ impl App {
         snap.show_side = self.show_side;
         snap.side = self.side;
         snap.show_terminal = self.show_terminal;
+        snap.show_output = self.show_output;
+        if self.trusted && !self.terminals.is_empty() {
+            snap.terminal_count = self.terminals.len().clamp(1, 8);
+            snap.terminal_active = self.term_active.min(snap.terminal_count - 1);
+        }
         if snap == self.layout_saved {
             return;
         }
@@ -309,5 +322,34 @@ impl App {
         snap.save();
         self.layout_saved = snap;
         self.layout_save_at = Instant::now();
+    }
+}
+
+fn output_log_path() -> PathBuf {
+    settings::config_dir().join("output.log")
+}
+
+pub(crate) fn load_output_log() -> String {
+    std::fs::read_to_string(output_log_path()).unwrap_or_default()
+}
+
+impl App {
+    /// The output panel text survives a restart (the last ~200 KB).
+    pub(crate) fn save_output_log(&self) {
+        let log = &self.output_log;
+        let path = output_log_path();
+        if log.is_empty() {
+            let _ = std::fs::remove_file(&path);
+            return;
+        }
+        let from = if log.len() > 200_000 {
+            (log.len() - 200_000..).find(|&i| log.is_char_boundary(i)).unwrap_or(log.len())
+        } else {
+            0
+        };
+        if let Some(d) = path.parent() {
+            let _ = std::fs::create_dir_all(d);
+        }
+        let _ = std::fs::write(&path, &log[from..]);
     }
 }

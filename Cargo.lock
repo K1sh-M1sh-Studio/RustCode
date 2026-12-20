@@ -3481,7 +3481,7 @@ dependencies = [
 
 [[package]]
 name = "rustcode"
-version = "1.3.0"
+version = "1.4.0"
 dependencies = [
  "android-activity",
  "android_logger",

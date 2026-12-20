@@ -82,6 +82,10 @@ impl App {
                                 self.loc = Loc::load(Language::En);
                                 changed = true;
                             }
+                            if ui.selectable_value(&mut s.language, Language::Uk, Language::Uk.label()).changed() {
+                                self.loc = Loc::load(Language::Uk);
+                                changed = true;
+                            }
                         });
                 });
             }

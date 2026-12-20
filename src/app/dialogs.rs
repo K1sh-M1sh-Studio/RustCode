@@ -18,6 +18,75 @@ impl App {
         self.dialog_discard(ctx);
         self.dialog_new_entry(ctx);
         self.dialog_push_failed(ctx);
+
+        if let Some((path, mut name)) = self.rename_entry.take() {
+            let mut keep = true;
+            let mut do_rename = false;
+            egui::Window::new(&self.loc.rename_label)
+                .collapsible(false)
+                .resizable(false)
+                .anchor(Align2::CENTER_CENTER, vec2(0.0, 0.0))
+                .show(ctx, |ui| {
+                    ui.colored_label(
+                        Color32::from_rgb(255, 200, 90),
+                        &self.loc.rename_text,
+                    );
+                    ui.add_space(6.0);
+                    let r = ui.text_edit_singleline(&mut name);
+                    r.request_focus();
+                    if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                        do_rename = true;
+                        keep = false;
+                    }
+                    ui.add_space(6.0);
+                    ui.horizontal(|ui| {
+                        if ui.button(&self.loc.rename_label).clicked() {
+                            do_rename = true;
+                            keep = false;
+                        }
+                        if ui.button(&self.loc.cancel_btn).clicked() {
+                            keep = false;
+                        }
+                    });
+                });
+            if do_rename {
+                self.rename_entry(path, &name);
+            } else if keep {
+                self.rename_entry = Some((path, name));
+            }
+        }
+
+        if let Some(path) = self.confirm_delete.take() {
+            let mut keep = true;
+            let mut do_delete = false;
+            egui::Window::new(&self.loc.confirm_delete)
+                .collapsible(false)
+                .resizable(false)
+                .anchor(Align2::CENTER_CENTER, vec2(0.0, 0.0))
+                .show(ctx, |ui| {
+                    ui.label(format!("{} {}", &self.loc.delete_file_text, name_of(&path)));
+                    ui.colored_label(
+                        Color32::from_rgb(255, 200, 90),
+                        &self.loc.object_can_use,
+                    );
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        if ui.button(RichText::new(&self.loc.ctx_delete).color(Color32::LIGHT_RED)).clicked() {
+                            do_delete = true;
+                            keep = false;
+                        }
+                        if ui.button(&self.loc.cancel_btn).clicked() {
+                            keep = false;
+                        }
+                    });
+                });
+            if do_delete {
+                self.delete_entry(path);
+            } else if keep {
+                self.confirm_delete = Some(path);
+            }
+        }
+
     }
 
     pub(crate) fn dialog_about(&mut self, ctx: &egui::Context) {
@@ -25,7 +94,7 @@ impl App {
             egui::Window::new(&self.loc.about).max_width(ctx.screen_rect().width() - 16.0).open(&mut self.show_about).show(ctx, |ui| {
                 ui.vertical_centered(|ui| {
                     ui.add(
-                        egui::Image::new(egui::include_image!("../../images/icon_black.png"))
+                        egui::Image::new(egui::include_image!("../../images/icon/icon_black.png"))
                             .fit_to_exact_size(egui::vec2(96.0, 96.0))
                             .tint(ui.visuals().text_color()),
                     );
@@ -76,13 +145,13 @@ impl App {
             }
         }
     }
-    
+
     pub(crate) fn ui_task_window(&mut self, ctx: &egui::Context) {
         if !self.show_task_window {
             return;
         }
         let mut open = self.show_task_window;
-        egui::Window::new("Выполнение задачи")
+        egui::Window::new(&self.loc.task_comp)
             .id(egui::Id::new("project_task_window"))
             .open(&mut open)
             .resizable(true)
@@ -105,7 +174,7 @@ impl App {
                         });
                     } else {
                         ui.strong(if self.active_task_title.is_empty() {
-                            "Журнал выполнения"
+                            &self.loc.ex_log
                         } else {
                             &self.active_task_title
                         });

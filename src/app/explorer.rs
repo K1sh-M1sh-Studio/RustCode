@@ -46,7 +46,7 @@ impl App {
                             response.rect.center(),
                             vec2(16.0, 16.0),
                         );
-                        egui::Image::new(egui::include_image!("../../images/folder.png"))
+                        egui::Image::new(egui::include_image!("../../images/iconEditor/folder.png"))
                             .paint_at(ui, rect);
                     })
                     .show(ui, |ui| self.tree(ui, &e.path, act));
@@ -60,16 +60,62 @@ impl App {
                         *act = TreeAct::New { dir: e.path.clone(), is_dir: true };
                         ui.close_menu();
                     }
+                    if self.trusted {
+                        ui.separator();
+                        if ui.button(&self.loc.copy_text).clicked() {
+                            *act = TreeAct::Duplicate(e.path.clone());
+                            ui.close_menu();
+                        }
+                        if ui.button(&self.loc.rename_btn).clicked() {
+                            *act = TreeAct::StartRename(e.path.clone());
+                            ui.close_menu();
+                        }
+                        if ui.button(RichText::new(&self.loc.ctx_delete).color(Color32::LIGHT_RED)).clicked() {
+                            *act = TreeAct::Delete(e.path.clone());
+                            ui.close_menu();
+                        }
+                    }
                 });
             } else {
                 let sel = self.tabs.get(self.active).and_then(|t| t.path.as_ref()) == Some(&e.path);
                 ui.horizontal(|ui| {
-                    ui.add(egui::Image::new(egui::include_image!("../../images/file.png")).max_size(vec2(16.0, 16.0)));
+                    ui.add(
+                        egui::Image::new(file_icon(&e.path))
+                            .max_size(vec2(16.0, 16.0)),
+                    );
                     let mut t = RichText::new(format!(" {}", e.name));
-                    if let Some(c) = color { t = t.color(c); }
-                    if ui.selectable_label(sel, t).clicked() {
+                    if let Some(c) = color {
+                        t = t.color(c);
+                    }
+
+                    let resp = ui.selectable_label(sel, t);
+                    if resp.clicked() {
                         *act = TreeAct::Open(e.path.clone());
                     }
+                    if resp.interact(Sense::drag()).dragged() {
+                        ui.ctx().set_cursor_icon(egui::CursorIcon::Grabbing);
+                        ui.ctx().memory_mut(|m| {
+                            m.data.insert_temp(egui::Id::new("dragged_tree_file"), e.path.clone())
+                        });
+                    }
+
+                    if self.trusted {
+                        resp.context_menu(|ui| {
+                            if ui.button(&self.loc.copy_text).clicked() {
+                                *act = TreeAct::Duplicate(e.path.clone());
+                                ui.close_menu();
+                            }
+                            if ui.button(&self.loc.rename_btn).clicked() {
+                                *act = TreeAct::StartRename(e.path.clone());
+                                ui.close_menu();
+                            }
+                            if ui.button(RichText::new(&self.loc.ctx_delete).color(Color32::LIGHT_RED)).clicked() {
+                                *act = TreeAct::Delete(e.path.clone());
+                                ui.close_menu();
+                            }
+                        });
+                    }
+
                     if let Some(b) = badge {
                         ui.label(RichText::new(b.to_string()).small().color(badge_color(b)));
                     }
@@ -88,7 +134,7 @@ impl App {
         };
         ui.horizontal(|ui| {
             ui.label(RichText::new(name_of(&root).to_uppercase()).strong());
-            let update_icon = egui::Image::new(egui::include_image!("../../images/update_btn.png"))
+            let update_icon = egui::Image::new(egui::include_image!("../../images/iconEditor/update_btn.png"))
                 .fit_to_exact_size(egui::vec2(16.0, 16.0));
 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -101,7 +147,7 @@ impl App {
                     }
 
                 if self.trusted {
-                    let folder_icon = egui::Image::new(egui::include_image!("../../images/add_folder.png"))
+                    let folder_icon = egui::Image::new(egui::include_image!("../../images/iconEditor/add_folder.png"))
                         .fit_to_exact_size(egui::vec2(16.0, 16.0));
 
                     if ui.add(egui::ImageButton::new(folder_icon).frame(false))
@@ -111,7 +157,7 @@ impl App {
                         self.new_entry = Some((root.clone(), true, String::new()));
                     }
 
-                    let file_icon = egui::Image::new(egui::include_image!("../../images/add_file.png"))
+                    let file_icon = egui::Image::new(egui::include_image!("../../images/iconEditor/add_file.png"))
                         .fit_to_exact_size(egui::vec2(16.0, 16.0));
 
                     if ui.add(egui::ImageButton::new(file_icon).frame(false))
@@ -131,7 +177,43 @@ impl App {
         match act {
             TreeAct::Open(p) => self.open_file(p),
             TreeAct::New { dir, is_dir } => self.new_entry = Some((dir, is_dir, String::new())),
+            TreeAct::Delete(p) => self.confirm_delete = Some(p),
+            TreeAct::Duplicate(p) => self.duplicate_entry(p),
+            TreeAct::StartRename(p) => {
+                let name = name_of(&p);
+                self.rename_entry = Some((p, name));
+            }
             TreeAct::None => {}
         }
     }
+}
+
+fn file_icon(path: &Path) -> egui::ImageSource<'static> {
+        let file_name = path.file_name().and_then(|n| n.to_str());
+        let ext = path.extension().and_then(|e| e.to_str());
+
+        match (file_name, ext) {
+            (Some(".gitignore" | ".gitattributes" | ".gitmodules"), _) => {
+                egui::include_image!("../../images/iconEditor/gitIcon.png")
+            }
+            (Some("Cargo.toml" | "Cargo.lock"), _) => {
+                egui::include_image!("../../images/iconFile/file_rs.png")
+            }
+
+            (_, Some("rs")) => egui::include_image!("../../images/iconFile/file_rs.png"),
+            (_, Some("py" | "pyw")) => egui::include_image!("../../images/iconFile/file_py.png"),
+            (_, Some("cpp" | "cc" | "cxx" | "hpp" | "hxx" | "hh")) => egui::include_image!("../../images/iconFile/file_cpp.png"),
+            (_, Some("c" | "h")) => egui::include_image!("../../images/iconFile/file_c.png"),
+            (_, Some("go")) => egui::include_image!("../../images/iconFile/file_go.png"),
+            (_, Some("cs")) => egui::include_image!("../../images/iconFile/file_cs.png"),
+            (_, Some("md" | "markdown")) => egui::include_image!("../../images/iconFile/file_md.png"),
+            (_, Some("log" | "logs")) => egui::include_image!("../../images/iconFile/file_log.png"),
+            (_, Some("json")) => egui::include_image!("../../images/iconFile/file_json.png"),
+            (_, Some("html" | "htm")) => egui::include_image!("../../images/iconFile/file_html.png"),
+            (_, Some("js")) => egui::include_image!("../../images/iconFile/file_js.png"),
+            (_, Some("css")) => egui::include_image!("../../images/iconFile/file_css.png"),
+            (_, Some("php")) => egui::include_image!("../../images/iconFile/file_php.png"),
+            (_, Some("jpg" | "jpeg" | "png" | "ico" | "svg")) => egui::include_image!("../../images/iconFile/file_image.png"),
+            _ => egui::include_image!("../../images/iconFile/file.png"),
+        }
 }

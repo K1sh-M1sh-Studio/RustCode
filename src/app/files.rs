@@ -37,6 +37,105 @@ impl App {
         }
     }
 
+        pub(crate) fn delete_entry(&mut self, path: PathBuf) {
+        if !self.trusted { return; }
+        let res = if path.is_dir() {
+            std::fs::remove_dir_all(&path)
+        } else {
+            std::fs::remove_file(&path)
+        };
+        match res {
+            Ok(_) => {
+                let target = canon(&path);
+                self.tabs.retain(|t| {
+                    t.path.as_ref().map(|p| !canon(p).starts_with(&target)).unwrap_or(true)
+                });
+                if !self.tabs.is_empty() {
+                    self.active = self.active.min(self.tabs.len() - 1);
+                } else {
+                    self.active = 0;
+                }
+                self.dir_cache.clear();
+                self.git_dirty = true;
+                self.todo_dirty = true;
+            }
+            Err(e) => self.status = format!("Delete Error: {e}"),
+        }
+    }
+
+    pub(crate) fn duplicate_entry(&mut self, path: PathBuf) {
+        if !self.trusted { return; }
+        let Some(parent) = path.parent() else { return };
+        let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("copy");
+        let ext = path.extension().and_then(|s| s.to_str());
+
+        let mut dst = parent.join(match ext {
+            Some(e) => format!("{stem}_copy.{e}"),
+            None => format!("{stem}_copy"),
+        });
+        let mut idx = 2;
+        while dst.exists() {
+            dst = parent.join(match ext {
+                Some(e) => format!("{stem}_copy_{idx}.{e}"),
+                None => format!("{stem}_copy_{idx}"),
+            });
+            idx += 1;
+        }
+
+        let res = if path.is_dir() {
+            copy_dir_recursive(&path, &dst)
+        } else {
+            std::fs::copy(&path, &dst).map(|_| ())
+        };
+
+        match res {
+            Ok(_) => {
+                self.dir_cache.clear();
+                self.git_dirty = true;
+                self.todo_dirty = true;
+            }
+            Err(e) => self.status = format!("Copy Error: {e}"),
+        }
+    }
+
+    pub(crate) fn rename_entry(&mut self, old_path: PathBuf, new_name: &str) {
+        if !self.trusted { return; }
+        let new_name = new_name.trim();
+        if new_name.is_empty() || new_name.contains('/') || new_name.contains('\\') || new_name == ".." {
+            self.status = self.loc.uncorrect_name.clone();
+            return;
+        }
+        let Some(parent) = old_path.parent() else { return };
+        let new_path = parent.join(new_name);
+        if new_path.exists() {
+            self.status = self.loc.name_already.clone();
+            return;
+        }
+
+        let old_canon = canon(&old_path);
+        match std::fs::rename(&old_path, &new_path) {
+            Ok(_) => {
+                for tab in &mut self.tabs {
+                    if let Some(p) = &tab.path {
+                        let c = canon(p);
+                        if c == old_canon {
+                            tab.path = Some(new_path.clone());
+                            tab.title = name_of(&new_path);
+                            tab.ext = ext_of(&new_path);
+                        } else if let Ok(rel) = c.strip_prefix(&old_canon) {
+                            tab.path = Some(new_path.join(rel));
+                        }
+                    }
+                }
+                self.dir_cache.clear();
+                self.git_dirty = true;
+                self.todo_dirty = true;
+                self.update_suggestions();
+            }
+            Err(e) => self.status = format!("Rename Error: {e}"),
+        }
+    }
+
     pub(crate) fn open_virtual(&mut self, title: String, text: String, ext: String) {
         if let Some(i) = self.tabs.iter().position(|t| t.readonly && t.title == title) {
             let t = &mut self.tabs[i];
@@ -175,4 +274,18 @@ impl App {
             Err(e) => self.status = format!("{} {e}", &self.loc.err_to_create),
         }
     }
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dst)?;
+    for entry in std::fs::read_dir(src)? {
+        let entry = entry?;
+        let ty = entry.file_type()?;
+        if ty.is_dir() {
+            copy_dir_recursive(&entry.path(), &dst.join(entry.file_name()))?;
+        } else {
+            std::fs::copy(entry.path(), dst.join(entry.file_name()))?;
+        }
+    }
+    Ok(())
 }

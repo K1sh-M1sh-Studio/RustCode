@@ -43,7 +43,7 @@ impl App {
                             }
                         });
 
-                    let update_git = egui::Image::new(egui::include_image!("../../images/update_btn.png"))
+                    let update_git = egui::Image::new(egui::include_image!("../../images/iconEditor/update_btn.png"))
                         .fit_to_exact_size(egui::vec2(16.0, 16.0));
 
                     if ui.add(egui::ImageButton::new(update_git).frame(false))

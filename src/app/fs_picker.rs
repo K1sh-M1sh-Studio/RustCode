@@ -143,9 +143,9 @@ impl App {
                     for (name, is_dir) in &st.entries {
                         ui.horizontal(|ui| {
                             let img = if *is_dir {
-                                egui::Image::new(egui::include_image!("../../images/folder.png"))
+                                egui::Image::new(egui::include_image!("../../images/iconEditor/folder.png"))
                             } else {
-                                egui::Image::new(egui::include_image!("../../images/file.png"))
+                                egui::Image::new(egui::include_image!("../../images/iconFile/file.png"))
                             };
                             ui.add(img.max_size(vec2(18.0, 18.0)));
                             let btn = egui::Button::new(name).frame(false).min_size(vec2(ui.available_width(), 34.0));

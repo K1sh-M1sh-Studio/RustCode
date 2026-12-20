@@ -17,12 +17,14 @@ mod settings_dialog;
 mod shortcuts;
 mod terminal_panel;
 mod todo;
+mod updates;
 mod startup;
 mod vs_style;
 mod workspace;
 
 use panels::LayoutData;
 use todo::TodoItem;
+use updates::UpdateInfo;
 use crate::editor::Autocomplete;
 use crate::i18n::{Language, Loc};
 use crate::settings::{ProjectSettings, SessionData, Settings, TrustStore};
@@ -96,6 +98,7 @@ pub(crate) enum Msg {
     RunText(String),
     RunDone { result: Result<std::process::ExitStatus, String> },
     Todos { scan_id: u64, items: Vec<TodoItem> },
+    Update { result: Result<Option<UpdateInfo>, String>, manual: bool },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -123,6 +126,9 @@ pub(crate) enum TreeAct {
     None,
     Open(PathBuf),
     New { dir: PathBuf, is_dir: bool },
+    Delete(PathBuf),
+    Duplicate(PathBuf),
+    StartRename(PathBuf),
 }
 
 pub(crate) enum GitAct {
@@ -221,10 +227,13 @@ pub(crate) struct App {
     running: bool,
     run_pid: Option<u32>,
     rx: Receiver<Msg>,
-    
+
     pub(crate) show_task_window: bool,
     pub(crate) active_task_title: String,
     pub(crate) task_done_at: Option<Instant>,
+
+    pub(crate) confirm_delete: Option<PathBuf>,
+    pub(crate) rename_entry: Option<(PathBuf, String)>,
 
     md_cache: egui_commonmark::CommonMarkCache,
 
@@ -241,6 +250,11 @@ pub(crate) struct App {
     todo_scanning: bool,
     todo_last: Instant,
     todo_gen: u64,
+
+    update: Option<UpdateInfo>,
+    update_checking: bool,
+    update_started: bool,
+    restore_terms: Option<(usize, usize)>,
 }
 
 impl App {
@@ -257,6 +271,8 @@ impl App {
         let (tx, rx) = channel();
         let layout = LayoutData::load();
         let (l_side_shown, l_side, l_term) = (layout.show_side, layout.side, layout.show_terminal);
+        let l_out = layout.show_output;
+        let l_terms = (layout.terminal_count, layout.terminal_active);
         let app = Self {
             eff: user.clone(),
             status: loc.ready.clone(),
@@ -300,7 +316,7 @@ impl App {
             term_focused: false,
             want_new_term: false,
             term_counter: 0,
-            
+
             show_task_window: false,
             active_task_title: String::new(),
             task_done_at: None,
@@ -309,9 +325,11 @@ impl App {
             show_github: false,
             show_issues: false,
             show_plugins: false,
-            show_output: false,
+            show_output: !platform::IS_ANDROID && l_out,
             show_known_bugs: false,
-            output_log: String::new(),
+            output_log: panels::load_output_log(),
+
+            confirm_delete: None, rename_entry: None,
 
             all_suggestions: Vec::new(),
             autocomplete: Autocomplete::default(),
@@ -355,6 +373,11 @@ impl App {
             todo_scanning: false,
             todo_last: Instant::now(),
             todo_gen: 0,
+
+            update: None,
+            update_checking: false,
+            update_started: false,
+            restore_terms: Some(l_terms),
         };
 
         app
@@ -397,6 +420,17 @@ impl eframe::App for App {
             }
         }
 
+        let dropped = ctx.input(|i| i.raw.dropped_files.clone());
+        for file in dropped {
+            if let Some(path) = file.path {
+                if path.is_dir() {
+                    self.set_root(path);
+                } else if path.is_file() {
+                    self.open_file(path);
+                }
+            }
+        }
+
         self.compact = ctx.screen_rect().width() < platform::COMPACT_MAX_WIDTH;
 
         let tab_state = (self.tabs.len(), self.active);
@@ -412,9 +446,11 @@ impl eframe::App for App {
         self.autosave();
         self.poll_git(ctx);
         self.poll_todos(ctx);
+        self.poll_updates();
 
         if ctx.input(|i| i.viewport().close_requested()) {
             self.sync_layout(true);
+            self.save_output_log();
             let has_dirty = self.tabs.iter().any(|t| t.dirty && !t.readonly);
             if has_dirty {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -436,6 +472,7 @@ impl eframe::App for App {
         }
         self.ui_floating_panels(ctx);
         self.ui_dialogs(ctx);
+        self.ui_task_window(ctx);
         self.ui_picker(ctx);
         platform::sync_soft_keyboard(ctx);
 

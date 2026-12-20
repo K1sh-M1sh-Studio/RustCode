@@ -39,7 +39,7 @@ impl App {
             }
 
             ui.horizontal(|ui| {
-                ui.add(egui::Image::new(egui::include_image!("../../images/icon.png")).max_size(vec2(16.0, 16.0)));
+                ui.add(egui::Image::new(egui::include_image!("../../images/icon/icon.png")).max_size(vec2(16.0, 16.0)));
                 self.menu_bar(ui);
 
                 if !platform::IS_ANDROID {
@@ -50,7 +50,7 @@ impl App {
                         ui.spacing_mut().item_spacing.x = 6.0;
 
                         let close_btn = egui::ImageButton::new(
-                            egui::Image::new(egui::include_image!("../../images/close.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/close.png"))
                                 .fit_to_exact_size(icon_size)
                                 .tint(ui.visuals().text_color()),
                         );
@@ -59,7 +59,7 @@ impl App {
                         }
 
                         let max_btn = egui::ImageButton::new(
-                            egui::Image::new(egui::include_image!("../../images/maximize.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/maximize.png"))
                                 .fit_to_exact_size(icon_size)
                                 .tint(ui.visuals().text_color()),
                         );
@@ -69,13 +69,14 @@ impl App {
                         }
 
                         let min_btn = egui::ImageButton::new(
-                            egui::Image::new(egui::include_image!("../../images/minimize.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/minimize.png"))
                                 .fit_to_exact_size(icon_size)
                                 .tint(ui.visuals().text_color()),
                         );
                         if ui.add(min_btn).clicked() {
                             ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
                         }
+                        self.update_button(ui);
                     });
                 }
             });
@@ -165,11 +166,13 @@ impl App {
                 ui.close_menu();
             }
         });
-        ui.menu_button(&self.loc.reference, |ui| {
+        let reference_title = self.loc.reference.clone();
+        ui.menu_button(reference_title, |ui| {
             if ui.button(&self.loc.about).clicked() { self.show_about = true; ui.close_menu(); }
             if ui.button("GitHub (F8)").clicked() { self.show_github = true; ui.close_menu(); }
             if ui.button(&self.loc.report_a_bug).clicked() { self.show_issues = true; ui.close_menu(); }
             if ui.button(&self.loc.known_bugs).clicked() { self.show_known_bugs = true; ui.close_menu(); }
+            if ui.button(&self.loc.update_check).clicked() { self.start_update_check(true); ui.close_menu(); }
         });
     }
 
@@ -246,21 +249,21 @@ impl App {
                         ui.spacing_mut().item_spacing.x = 4.0;
 
                         ui.add(
-                            egui::Image::new(egui::include_image!("../../images/git_branch.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/git_branch.png"))
                                 .fit_to_exact_size(egui::vec2(14.0, 14.0)),
                         )
                         .on_hover_text(&self.loc.git_branch_text);
                         ui.label(&s.branch);
 
                         ui.add(
-                            egui::Image::new(egui::include_image!("../../images/arrow_down.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/arrow_down.png"))
                                 .fit_to_exact_size(egui::vec2(14.0, 14.0)),
                         )
                         .on_hover_text(&self.loc.incoming_changes);
                         ui.label(s.behind.to_string());
 
                         ui.add(
-                            egui::Image::new(egui::include_image!("../../images/arrow_up.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/arrow_up.png"))
                                 .fit_to_exact_size(egui::vec2(14.0, 14.0)),
                         )
                         .on_hover_text(&self.loc.outgoing_changes);
@@ -275,7 +278,7 @@ impl App {
                 }
 
                 ui.label(&self.status);
-                
+
                 let busy_text = if self.running {
                     Some(self.active_task_title.clone())
                 } else if !self.active_task_title.is_empty() && self.task_done_at.is_none() {
@@ -283,12 +286,12 @@ impl App {
                 } else {
                     None
                 };
-                
+
                 let recently_done = self
                     .task_done_at
                     .map(|t| t.elapsed() < Duration::from_secs(4))
                     .unwrap_or(false);
-                
+
                 if let Some(task_label) = busy_text {
                     ui.separator();
                     let resp = ui.horizontal(|ui| {
@@ -305,11 +308,6 @@ impl App {
                         self.show_task_window = !self.show_task_window;
                     }
                 }
-                
-                let recently_done = self
-                    .task_done_at
-                    .map(|t| t.elapsed() < Duration::from_secs(1))
-                    .unwrap_or(false);
 
                 if self.show_output && !self.compact {
                     let errors = self.output_log.lines().filter(|l| l.contains("error")).count();
@@ -317,7 +315,7 @@ impl App {
 
                     if errors > 0 {
                         ui.add(
-                            egui::Image::new(egui::include_image!("../../images/error.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/error.png"))
                                 .fit_to_exact_size(egui::vec2(16.0, 16.0)),
                         );
                         ui.colored_label(Color32::LIGHT_RED, format!("{errors} err"));
@@ -325,7 +323,7 @@ impl App {
 
                     if warnings > 0 {
                         ui.add(
-                            egui::Image::new(egui::include_image!("../../images/warning.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/warning.png"))
                                 .fit_to_exact_size(egui::vec2(16.0, 16.0)),
                         );
                         ui.colored_label(Color32::from_rgb(255, 214, 102), format!("{warnings} warn"));
@@ -333,7 +331,7 @@ impl App {
 
                     if errors == 0 && warnings == 0 {
                         ui.add(
-                            egui::Image::new(egui::include_image!("../../images/done.png"))
+                            egui::Image::new(egui::include_image!("../../images/iconEditor/done.png"))
                                 .fit_to_exact_size(egui::vec2(16.0, 16.0)),
                         );
                         ui.colored_label(pal.status_text, &self.loc.well_done);

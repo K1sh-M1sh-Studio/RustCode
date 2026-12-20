@@ -166,7 +166,7 @@ impl App {
         let ctx = ui.ctx().clone();
         ui.horizontal(|ui| {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let icon = egui::Image::new(egui::include_image!("../../images/update_btn.png"))
+                let icon = egui::Image::new(egui::include_image!("../../images/iconEditor/update_btn.png"))
                     .fit_to_exact_size(egui::vec2(16.0, 16.0));
                 if ui
                     .add(egui::ImageButton::new(icon).frame(false))

@@ -172,5 +172,22 @@
   "dock_panel": "Dock",
   "task_logs": "Task Logs",
   "compil_status_bar": "Compil: ",
-  "start_status_bar": "Launch: "
+  "start_status_bar": "Launch: ",
+  "rename_label": "Rename",
+  "rename_text": "Attention: this file or folder may be used (imported) in other project files. Automatic link updating is not performed.",
+  "confrim_delete": "Confirmation of deletion",
+  "delete_file_text": "Delete the file/directory without the possibility of recovery: ",
+  "object_can_use": "The object can be used in other parts of the project.",
+  "task_comp": "Task completion",
+  "ex_log": "Execution log",
+  "copy_text": "Copy (duplicate)",
+  "rename_btn": "Rename...",
+  "name_already": "A file or folder with that name already exists.",
+  "update_btn_label": "Update",
+  "update_available": "Update available:",
+  "update_hover": "Open the release page on GitHub",
+  "update_check": "Check for updates",
+  "update_latest": "You have the latest version",
+  "update_failed": "Could not check for updates",
+  "update_checking": "Checking for updates..."
 }

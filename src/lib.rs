@@ -35,7 +35,7 @@ pub fn run_desktop() -> eframe::Result<()> {
             .with_decorations(false)
             .with_transparent(true)
             .with_icon(
-                eframe::icon_data::from_png_bytes(include_bytes!("../images/icon.png"))
+                eframe::icon_data::from_png_bytes(include_bytes!("../images/icon/icon.png"))
                     .unwrap_or_default(),
             ),
         persist_window: true,

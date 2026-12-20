@@ -20,10 +20,13 @@ impl App {
     }
 
     pub(crate) fn ui_terminal(&mut self, ctx: &egui::Context) {
+        let max_h = (ctx.screen_rect().height() * 0.6).max(120.0);
+        let can_record = !self.compact && ctx.screen_rect().height() > 300.0;
         if self.show_output {
             let out = egui::TopBottomPanel::bottom("output_panel")
                 .resizable(true)
-                .default_height(if self.compact { 110.0 } else { self.layout.output_height })
+                .default_height(if self.compact { 110.0 } else { self.layout.output_height.min(max_h) })
+                .min_height(40.0)
                 .show(ctx, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&self.loc.output_text).small().strong());
@@ -34,7 +37,7 @@ impl App {
                         ui.add(egui::Label::new(RichText::new(&self.output_log).monospace().small()).selectable(true));
                     });
                 });
-            if !self.compact { self.layout.output_height = out.response.rect.height(); }
+            if can_record { self.layout.output_height = out.response.rect.height(); }
         }
 
         if !self.show_terminal {
@@ -42,11 +45,16 @@ impl App {
             return;
         }
         if self.trusted && self.terminals.is_empty() && self.term_error.is_none() {
-            self.new_terminal(ctx);
+            let (n, act) = self.restore_terms.take().unwrap_or((1, 0));
+            for _ in 0..n.clamp(1, 8) {
+                if self.term_error.is_some() { break; }
+                self.new_terminal(ctx);
+            }
+            self.term_active = act.min(self.terminals.len().saturating_sub(1));
         }
         let out = egui::TopBottomPanel::bottom("terminal")
             .resizable(true)
-            .default_height(if self.compact { 160.0 } else { self.layout.terminal_height })
+            .default_height(if self.compact { 160.0 } else { self.layout.terminal_height.min(max_h) })
             .min_height(100.0)
             .show(ctx, |ui| {
                 let mut close = None;
@@ -80,7 +88,7 @@ impl App {
                     self.term_focused = false;
                 }
             });
-        if !self.compact { self.layout.terminal_height = out.response.rect.height(); }
+        if can_record { self.layout.terminal_height = out.response.rect.height(); }
         if self.want_new_term {
             self.want_new_term = false;
             if self.trusted {

@@ -1,5 +1,16 @@
-# List of changes for 12.19.2026:
+# List of changes for 12.20.2026:
 **Attention**: This list may include experimental features or those that may be removed over time, so check the update version.
+
+---
+
+### Changes for 12.20.2026:
+1. The icons in the editor (folders, files) have been changed.
+2. A status bar has been added for tasks (compilation, launch, git push, git pull, and similar).
+3. Ukrainian localization has been added.
+4. A system for deleting, renaming, and copying a file/directory directly from the editor has been added.
+5. Now Rust, C#, C++, C, Python, Markdown, and GO have their own icons.
+6. The icons are now distributed across folders for easier reading.
+7. An update check system has been added - now you won’t miss an important RustCode update!
 
 ---
 

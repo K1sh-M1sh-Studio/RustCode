@@ -51,6 +51,7 @@ impl App {
                 }
                 Msg::OpenText { title, text, ext } => self.open_virtual(title, text, ext),
                 Msg::PushFailed(p) => self.push_failed = Some(p),
+                Msg::Update { result, manual } => self.on_update_result(result, manual),
                 Msg::Todos { scan_id, items } => {
                     self.todo_scanning = false;
                     if scan_id == self.todo_gen {
@@ -70,6 +71,7 @@ impl App {
                     self.running = false;
                     self.run_pid = None;
                     self.task_done_at = Some(Instant::now());
+                    self.save_output_log();
                     match result {
                         Ok(st) => {
                             let has_warnings = self.output_log.to_lowercase().contains("warning");
