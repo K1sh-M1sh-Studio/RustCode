@@ -47,6 +47,8 @@ impl App {
                 self.git_busy = true;
                 self.push_failed = None;
                 let label = String::from(if force { "push --force-with-lease" } else { "push" });
+                self.active_task_title = format!("Git: {label}");
+                self.task_done_at = None;
                 self.bg(ctx, move |tx| {
                     let mut args: Vec<&str> = vec!["push"];
                     if set_upstream {

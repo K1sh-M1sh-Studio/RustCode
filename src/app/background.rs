@@ -25,11 +25,15 @@ impl App {
                     match result {
                         Ok(s) => {
                             if label == "commit" { self.commit_msg.clear(); }
-                            self.git_msg = format!("✔ {label}\n{}", s.trim());
+                            let msg = s.trim();
+                            self.git_msg = format!("✔ {label}\n{msg}");
+                            self.output_log = format!("> git {label}\n{msg}\n");
                             self.status = format!("{}", &self.loc.git_ready);
                         }
                         Err(e) => {
-                            self.git_msg = format!("✖ {label}\n{}", e.trim());
+                            let err = e.trim();
+                            self.git_msg = format!("✖ {label}\n{err}");
+                            self.output_log = format!("> git {label}\n{err}\n");
                             self.status = format!("{}", &self.loc.git_error);
                         }
                     }
