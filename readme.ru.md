@@ -62,6 +62,10 @@
 3. [Языки и локализация программы](Documentation/ForDevelopers/lang.md)
 4. [Компиляция проекта](Documentation/ForDevelopers/build.md)
 
+<img src="images/BannerDownload.png">
+
+[**Скачивайте с GitHub Releases!**](https://github.com/K1sh-M1sh-Studio/RustCode/releases)
+
 ## Удачного кодинга!
 
 <img src="images/Banner.png">

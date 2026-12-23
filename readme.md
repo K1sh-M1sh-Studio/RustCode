@@ -58,6 +58,10 @@ English | [Русский](readme.ru.md)
 3. [Languages and program localization](Documentation/ForDevelopers/lang.md)
 4. [Project compilation](Documentation/ForDevelopers/build.md)
 
+<img src="images/BannerDownload.png">
+
+[**Downloading from GitHub Releases!**](https://github.com/K1sh-M1sh-Studio/RustCode/releases)
+
 ## Happy coding!
 
 <img src="images/Banner.png">
