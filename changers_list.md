@@ -3,6 +3,12 @@
 
 ---
 
+### Changes for 12.23.2026:
+1. The RustCode icon has been changed.
+2. New RustCode icons have been added. Dimensions: 16x16, 32x32, 48x48, 128x128, 256x256 pixels.
+
+---
+
 ### Changes for 12.20.2026:
 1. The icons in the editor (folders, files) have been changed.
 2. A status bar has been added for tasks (compilation, launch, git push, git pull, and similar).

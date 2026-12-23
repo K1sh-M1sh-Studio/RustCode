@@ -1,6 +1,6 @@
 [package]
 name = "rustcode"
-version = "1.4.0"
+version = "1.5.0"
 edition = "2021"
 authors = ["K1sh-M1sh", "K1sh-M1sh <kishmish0021@gmail.com>"]
 description = "Lightweight IDE for everyday programming tasks, no learning required."
@@ -43,6 +43,8 @@ log = "0.4"
 
 [build-dependencies]
 winresource = "0.1"
+ico = "0.4"
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 [profile.release]
 opt-level = 3
