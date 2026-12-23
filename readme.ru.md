@@ -5,7 +5,7 @@
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/K1sh-M1sh-Studio/RustCode/total)
 ![Rust](https://img.shields.io/badge/Language-Rust-green)
 
-<img src="images/BannerGitHub.jpg">
+<img src="images/BannerGitHub.png">
 
 **RustCode** - легковесная IDE, сделана на Rust с egui. Сделана для повседневных задач.
 
