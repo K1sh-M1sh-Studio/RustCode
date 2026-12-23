@@ -11,3 +11,4 @@ target/
 secret_rustore.txt
 *.log
 *.logs
+images/icon.ico
