@@ -8,8 +8,10 @@ use std::path::PathBuf;
 fn main() {
     if env::var_os("CARGO_CFG_WINDOWS").is_some() {
         let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
+        let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
+
         let png_dir = manifest_dir.join("images").join("iconPNG");
-        let out_ico = manifest_dir.join("images").join("icon.ico");
+        let out_ico = out_dir.join("icon.ico");
 
         let mut layers = Vec::new();
 
@@ -40,11 +42,19 @@ fn main() {
             );
         }
 
-        let file = File::create(&out_ico).expect("Failed to create images/icon.ico");
-        icon_dir.write(file).expect("Failed to write images/icon.ico");
+        let file = File::create(&out_ico).expect("Failed to create icon.ico in OUT_DIR");
+        icon_dir.write(file).expect("Failed to write icon.ico");
 
         let mut res = winresource::WindowsResource::new();
         res.set_icon(out_ico.to_str().unwrap());
+
+        res.set("FileDescription", "RustCode is a lightweight IDE for everyday tasks.");
+        res.set("ProductName", "RustCode");
+        let version = env::var("CARGO_PKG_VERSION").unwrap();
+        res.set("FileVersion", &version);
+        res.set("ProductVersion", &version);
+        res.set("LegalCopyright", "Copyright © 2026. MIT License"); // It’s almost 2027 - what would you like as a gift?
+        res.set("OriginalFilename", "rustcode.exe");
         res.compile().expect("Windows resource compilation error");
     }
 }

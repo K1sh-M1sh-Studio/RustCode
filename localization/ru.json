@@ -184,7 +184,7 @@
   "rename_btn": "Переименновать...",
   "name_already": "Файл или папка с таким именем уже существует",
   "update_btn_label": "Обновить",
-  "update_available": "Доступно обновление:",
+  "update_available": "Доступно новое обновление:",
   "update_hover": "Открыть страницу релиза на GitHub",
   "update_check": "Проверить обновления",
   "update_latest": "У вас последняя версия",

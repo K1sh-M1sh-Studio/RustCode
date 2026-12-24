@@ -3,9 +3,10 @@
 
 ---
 
-### Changes for 12.23.2026:
+### Changes for 12.24.2026:
 1. The RustCode icon has been changed.
 2. New RustCode icons have been added. Dimensions: 16x16, 32x32, 48x48, 128x128, 256x256 pixels.
+3. Icons have been added for the following file types: License, bat, sh, zip, 7z, rar, tg.
 
 ---
 

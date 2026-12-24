@@ -199,6 +199,9 @@ fn file_icon(path: &Path) -> egui::ImageSource<'static> {
             (Some("Cargo.toml" | "Cargo.lock"), _) => {
                 egui::include_image!("../../images/iconFile/file_rs.png")
             }
+            (Some("LICENSE" | "LICENSE.txt" | "LICENSE.rar" | "LICENSE.zip" | "LICENSE.7z"), _) => {
+                egui::include_image!("../../images/iconFile/file_license.png")
+            }
 
             (_, Some("rs")) => egui::include_image!("../../images/iconFile/file_rs.png"),
             (_, Some("py" | "pyw")) => egui::include_image!("../../images/iconFile/file_py.png"),
@@ -214,6 +217,8 @@ fn file_icon(path: &Path) -> egui::ImageSource<'static> {
             (_, Some("css")) => egui::include_image!("../../images/iconFile/file_css.png"),
             (_, Some("php")) => egui::include_image!("../../images/iconFile/file_php.png"),
             (_, Some("jpg" | "jpeg" | "png" | "ico" | "svg")) => egui::include_image!("../../images/iconFile/file_image.png"),
+            (_, Some("zip" | "7z" | "rar" | "tar")) => egui::include_image!("../../images/iconFile/file_zip.png"),
+            (_, Some("bat" | "sh")) => egui::include_image!("../../images/iconFile/file_bat.png"),
             _ => egui::include_image!("../../images/iconFile/file.png"),
         }
 }

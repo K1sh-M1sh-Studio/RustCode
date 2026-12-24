@@ -13,7 +13,9 @@
 Easy build: the built-in package and build manager, ``cargo``, simplifies dependency and project management.
 Memory safety: memory is controlled through ownership, borrowing, and lifetime rules at the compilation stage. This protects against memory errors and data races without slowing down the program.
 
-#### What are the advantages of RustCode:
+---
+
+## What are the advantages of RustCode:
 1. Git - Add, Commit, Push — everything you need to make sure you don’t lose your project.
 2. Workflows - compilation for two systems at once: Linux and Windows (you can add support for MacOS).
 3. Support for four programming languages: C++, Python, GO, Rust.
@@ -31,7 +33,9 @@ Memory safety: memory is controlled through ownership, borrowing, and lifetime r
 3. Compilation: ``cargo build --release`` or the build.bat file || Run (to test the script): ``cargo run``
 4. *Be sure* to edit .gitignore so that important data and tokens don’t end up in Git
 
-#### System requirements:
+---
+
+## System requirements:
 For the user:
 
     Processor: 1.2 GHz
@@ -46,13 +50,15 @@ For the user:
 
 English | [Русский](readme.ru.md)
 
-### Documentation:
+---
+
+## Documentation:
 1. [Downloading the program and getting started](Documentation/first_step.md)
 2. [Git and its configuration](Documentation/git.md)
 3. [Commands to launch the program](Documentation/command_to_start.md)
 4. [Trusting the folder and its subfolders](Documentation/trust.md)
 
-### Documentation for Developers:
+## Documentation for Developers:
 1. [Building RustCode from source code](Documentation/ForDevelopers/first_step.md)
 2. [Project architecture and its files](Documentation/ForDevelopers/ProjectArchitecture.md)
 3. [Languages and program localization](Documentation/ForDevelopers/lang.md)

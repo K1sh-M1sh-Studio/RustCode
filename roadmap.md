@@ -9,7 +9,6 @@ Here will be a short roadmap showing what has been done, what will be done, and 
 
 - [ ] - Highlighting errors and warnings directly in the code and in the ToWork panel
 - [ ] - List of errors for the project and in the file
-- [ ] - Warning about the release of a new update so you don’t forget to update
 - [ ] - Expanding the list of available languages (Spanish, Chinese)
 
 ### What was done:
@@ -18,6 +17,7 @@ Here will be a short roadmap showing what has been done, what will be done, and 
 - [x] - Bug with pixelated font on Android has been fixed
 - [x] - TODO list to make sure you don’t forget what you wanted to do
 - [x] - The Ukrainian language has been created.
+- [x] - Warning about the release of a new update so you don’t forget to update
 
 ---
 
