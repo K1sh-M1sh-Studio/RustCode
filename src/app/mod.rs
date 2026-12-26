@@ -8,8 +8,10 @@ mod editor_view;
 mod explorer;
 mod fs_picker;
 mod files;
+mod git_history;
 mod git_ops;
 mod git_panel;
+mod launch;
 mod layout;
 mod menu;
 mod panels;
@@ -47,6 +49,7 @@ use eframe::egui::{
 
 pub(crate) struct Tab {
     uid: u64,
+    history: Option<Box<git_history::GitHistory>>,
     path: Option<PathBuf>,
     title: String,
     text: String,
@@ -65,6 +68,7 @@ impl Tab {
     fn new(uid: u64, path: Option<PathBuf>, title: String, text: String, ext: String, readonly: bool) -> Self {
         Self {
             uid,
+            history: None,
             path,
             title,
             text,
@@ -95,6 +99,8 @@ pub(crate) enum Msg {
     OpenText { title: String, text: String, ext: String },
     AutosaveDone { uid: u64, result: Result<(), String> },
     PushFailed(PushFail),
+    History { uid: u64, result: Result<Vec<git::Commit>, String> },
+    CommitFiles { uid: u64, hash: String, result: Result<Vec<git::FileStat>, String> },
     RunText(String),
     RunDone { result: Result<std::process::ExitStatus, String> },
     Todos { scan_id: u64, items: Vec<TodoItem> },
@@ -125,6 +131,8 @@ pub(crate) struct Entry {
 pub(crate) enum TreeAct {
     None,
     Open(PathBuf),
+    Edit(PathBuf),
+    Run(PathBuf),
     New { dir: PathBuf, is_dir: bool },
     Delete(PathBuf),
     Duplicate(PathBuf),
@@ -136,6 +144,7 @@ pub(crate) enum GitAct {
     Op { label: String, args: Vec<String>, top: PathBuf },
     Diff { title: String, top: PathBuf, path: String, staged: bool },
     Log { top: PathBuf },
+    Details { top: PathBuf },
     OpenFile(PathBuf),
     Discard(git::GitFile, PathBuf),
     Refresh,
@@ -156,6 +165,7 @@ pub(crate) struct App {
     dark: bool,
 
     root: Option<PathBuf>,
+    launch_prompt: Option<launch::LaunchPrompt>,
     tabs: Vec<Tab>,
     active: usize,
     next_uid: u64,
@@ -288,6 +298,7 @@ impl App {
             applied_theme: String::new(),
             dark: true,
             root: None,
+            launch_prompt: None,
             tabs: vec![],
             active: 0,
             next_uid: 1,
@@ -426,7 +437,7 @@ impl eframe::App for App {
                 if path.is_dir() {
                     self.set_root(path);
                 } else if path.is_file() {
-                    self.open_file(path);
+                    self.open_file_by_user(path);
                 }
             }
         }

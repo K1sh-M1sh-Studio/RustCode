@@ -89,7 +89,11 @@ impl App {
                 self.welcome_ui(ui);
             } else {
                 self.active = self.active.min(self.tabs.len() - 1);
-                self.editor_ui(ui);
+                if self.tabs[self.active].history.is_some() {
+                    self.history_ui(ui);
+                } else {
+                    self.editor_ui(ui);
+                }
             }
         });
     }

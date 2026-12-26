@@ -91,6 +91,7 @@ impl App {
                     let _ = tx.send(Msg::OpenText { title, text, ext: "diff".into() });
                 });
             }
+            GitAct::Details { top } => self.open_git_history(top),
             GitAct::Log { top } => {
                 self.bg(ctx, move |tx| {
                     let text = git::run(&top, &["log", "--oneline", "--decorate", "-n", "80"]).unwrap_or_else(|e| e);

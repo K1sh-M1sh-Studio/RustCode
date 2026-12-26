@@ -54,6 +54,12 @@ pub fn save_json<T: Serialize>(p: &Path, v: &T) {
     }
 }
 
+#[derive(Clone, Copy, Serialize, Deserialize, PartialEq)]
+pub enum LaunchChoice {
+    Run,
+    Edit,
+}
+
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Settings {
@@ -70,6 +76,8 @@ pub struct Settings {
     pub terminal_shell: String,
     pub explorer_exclude: Vec<String>,
     pub git_poll_secs: u64,
+    /// Remembered answers "run or edit" by file extension. Kept only in user settings, never in the project.
+    pub launch_choices: HashMap<String, LaunchChoice>,
     #[serde(default)]
     pub language: Language,
 }
@@ -90,6 +98,7 @@ impl Default for Settings {
             terminal_shell: String::new(),
             explorer_exclude: vec![".git".into(), "target".into(), "node_modules".into(), ".DS_Store".into()],
             git_poll_secs: 3,
+            launch_choices: HashMap::new(),
             language: Language::default(),
         }
     }

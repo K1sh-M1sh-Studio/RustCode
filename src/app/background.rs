@@ -22,6 +22,7 @@ impl App {
                 }
                 Msg::GitDone { label, result } => {
                     self.task_done_at = Some(Instant::now());
+                    self.reload_git_history();
                     match result {
                         Ok(s) => {
                             if label == "commit" { self.commit_msg.clear(); }
@@ -51,6 +52,8 @@ impl App {
                 }
                 Msg::OpenText { title, text, ext } => self.open_virtual(title, text, ext),
                 Msg::PushFailed(p) => self.push_failed = Some(p),
+                Msg::History { uid, result } => self.on_history(uid, result),
+                Msg::CommitFiles { uid, hash, result } => self.on_commit_files(uid, hash, result),
                 Msg::Update { result, manual } => self.on_update_result(result, manual),
                 Msg::Todos { scan_id, items } => {
                     self.todo_scanning = false;

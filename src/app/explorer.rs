@@ -101,6 +101,17 @@ impl App {
 
                     if self.trusted {
                         resp.context_menu(|ui| {
+                            if self.is_launchable(&e.path) {
+                                if ui.button(&self.loc.launch_run).clicked() {
+                                    *act = TreeAct::Run(e.path.clone());
+                                    ui.close_menu();
+                                }
+                                if ui.button(&self.loc.launch_edit).clicked() {
+                                    *act = TreeAct::Edit(e.path.clone());
+                                    ui.close_menu();
+                                }
+                                ui.separator();
+                            }
                             if ui.button(&self.loc.copy_text).clicked() {
                                 *act = TreeAct::Duplicate(e.path.clone());
                                 ui.close_menu();
@@ -175,7 +186,9 @@ impl App {
             self.tree(ui, &root, &mut act);
         });
         match act {
-            TreeAct::Open(p) => self.open_file(p),
+            TreeAct::Open(p) => self.open_file_by_user(p),
+            TreeAct::Edit(p) => self.open_file(p),
+            TreeAct::Run(p) => self.launch_program(&p),
             TreeAct::New { dir, is_dir } => self.new_entry = Some((dir, is_dir, String::new())),
             TreeAct::Delete(p) => self.confirm_delete = Some(p),
             TreeAct::Duplicate(p) => self.duplicate_entry(p),

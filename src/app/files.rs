@@ -165,7 +165,7 @@ impl App {
             return;
         }
         let Some(tab) = self.tabs.get_mut(idx) else { return };
-        if tab.readonly {
+        if tab.readonly || tab.history.is_some() {
             return;
         }
         if tab.path.is_none() {

@@ -56,14 +56,6 @@ impl App {
             cmd_str.to_string()
         };
 
-        if self.running {
-            self.status = self.loc.running.clone();
-            return;
-        }
-        self.output_log.clear();
-        self.output_log.push_str(&format!("> {}\n", cmd));
-        self.show_output = true;
-
         let mut command = if cfg!(windows) {
             let mut c = std::process::Command::new("cmd");
             c.args(["/C", cmd.as_str()]);
@@ -73,8 +65,23 @@ impl App {
             c.args(["-c", cmd.as_str()]);
             c
         };
+        command.current_dir(root);
+        let title = if is_build { &self.loc.compil_status_bar } else { &self.loc.start_status_bar };
+        let title = format!("{title} {cmd}");
+        self.run_process(command, &cmd, title);
+    }
+
+    /// Starts a process and streams its output to the "Output" panel.
+    pub(crate) fn run_process(&mut self, mut command: std::process::Command, shown: &str, title: String) {
+        if self.running {
+            self.status = self.loc.running.clone();
+            return;
+        }
+        self.output_log.clear();
+        self.output_log.push_str(&format!("> {shown}\n"));
+        self.show_output = true;
+
         command
-            .current_dir(root)
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped());
@@ -99,11 +106,7 @@ impl App {
             }
         };
         self.running = true;
-        self.active_task_title = if is_build {
-            format!("{} {}", &self.loc.compil_status_bar, cmd)
-        } else {
-            format!("{} {}", &self.loc.start_status_bar, cmd)
-        };
+        self.active_task_title = title;
         self.run_pid = Some(child.id());
         self.status = self.loc.running.clone();
         self.task_done_at = None;

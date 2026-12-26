@@ -18,6 +18,7 @@ impl App {
         self.dialog_discard(ctx);
         self.dialog_new_entry(ctx);
         self.dialog_push_failed(ctx);
+        self.dialog_launch(ctx);
 
         if let Some((path, mut name)) = self.rename_entry.take() {
             let mut keep = true;
@@ -91,20 +92,33 @@ impl App {
 
     pub(crate) fn dialog_about(&mut self, ctx: &egui::Context) {
         if self.show_about {
-            egui::Window::new(&self.loc.about).max_width(ctx.screen_rect().width() - 16.0).open(&mut self.show_about).show(ctx, |ui| {
-                ui.vertical_centered(|ui| {
-                    ui.add(
-                        egui::Image::new(egui::include_image!("../../images/icon/icon_black.png"))
-                            .fit_to_exact_size(egui::vec2(96.0, 96.0))
-                            .tint(ui.visuals().text_color()),
+            egui::Window::new(&self.loc.about)
+                .max_width(ctx.screen_rect().width() - 16.0)
+                .open(&mut self.show_about)
+                .show(ctx, |ui| {
+                    ui.vertical_centered(|ui| {
+                        ui.add(
+                            egui::Image::new(egui::include_image!("../../images/icon/icon_black.png"))
+                                .fit_to_exact_size(egui::vec2(96.0, 96.0))
+                                .tint(ui.visuals().text_color()),
+                        );
+                    });
+                    ui.add_space(20.0);
+                    ui.label(RichText::new(format!("RustCode v.{}", version::get_version())).strong());
+
+                    let build_info = format!(
+                        "{}, {} - {}",
+                        env!("GIT_COMMIT"),
+                        env!("GIT_AUTHOR_NAME"),
+                        env!("GIT_AUTHOR_EMAIL")
                     );
+                    ui.label(RichText::new(build_info).small().weak());
+
+                    ui.label(&self.loc.about_text_1);
+                    ui.label(&self.loc.about_text_2);
+                    ui.label(&self.loc.about_text_3);
+                    ui.label(&self.loc.about_text_4);
                 });
-                ui.add_space(20.0);
-                ui.label(RichText::new(format!("RustCode v.{}", version::get_version())).strong());
-                ui.label(&self.loc.about_text_1);
-                ui.label(&self.loc.about_text_2);
-                ui.label(&self.loc.about_text_3);
-            });
         }
     }
 

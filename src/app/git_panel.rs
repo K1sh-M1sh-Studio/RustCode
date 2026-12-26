@@ -75,13 +75,14 @@ impl App {
                 });
                 ui.separator();
                 ui.add(egui::TextEdit::multiline(&mut self.commit_msg).hint_text(&self.loc.commit_msg).desired_rows(3).desired_width(f32::INFINITY));
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if ui.add_enabled(!self.commit_msg.trim().is_empty(), egui::Button::new("✔ Commit")).clicked() {
                         let m = self.commit_msg.clone();
                         acts.push(op("commit", &["commit", "-m", &m]));
                     }
                     if ui.button("Stage all").clicked() { acts.push(op("add -A", &["add", "-A"])); }
                     if ui.button(&self.loc.history).clicked() { acts.push(GitAct::Log { top: top.clone() }); }
+                    if ui.button(&self.loc.git_details).clicked() { acts.push(GitAct::Details { top: top.clone() }); }
                 });
                 ui.separator();
 

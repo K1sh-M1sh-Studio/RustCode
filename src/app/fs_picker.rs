@@ -59,7 +59,7 @@ impl App {
         #[cfg(not(target_os = "android"))]
         {
             if let Some(p) = rfd::FileDialog::new().pick_file() {
-                self.open_file(p);
+                self.open_file_by_user(p);
             }
         }
         #[cfg(target_os = "android")]
@@ -196,7 +196,7 @@ impl App {
 
         if let Some(p) = chosen {
             match st.kind.clone() {
-                PickKind::OpenFile => self.open_file(p),
+                PickKind::OpenFile => self.open_file_by_user(p),
                 PickKind::OpenFolder => self.set_root(p),
                 PickKind::SaveFile { tab } => {
                     if let Some(t) = self.tabs.get_mut(tab) {

@@ -4,8 +4,20 @@
 use std::env;
 use std::fs::{self, File};
 use std::path::PathBuf;
+use std::process::Command;
 
 fn main() {
+    println!("cargo:rerun-if-changed=.git/HEAD");
+    println!("cargo:rerun-if-changed=.git/refs/heads/");
+
+    let commit = run_git(&["rev-parse", "--short", "HEAD"]).unwrap_or_else(|| "unknown".into());
+    let author_name = run_git(&["log", "-1", "--pretty=format:%an"]).unwrap_or_else(|| "unknown".into());
+    let author_email = run_git(&["log", "-1", "--pretty=format:%ae"]).unwrap_or_else(|| "unknown".into());
+
+    println!("cargo:rustc-env=GIT_COMMIT={commit}");
+    println!("cargo:rustc-env=GIT_AUTHOR_NAME={author_name}");
+    println!("cargo:rustc-env=GIT_AUTHOR_EMAIL={author_email}");
+
     if env::var_os("CARGO_CFG_WINDOWS").is_some() {
         let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
         let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
@@ -53,8 +65,19 @@ fn main() {
         let version = env::var("CARGO_PKG_VERSION").unwrap();
         res.set("FileVersion", &version);
         res.set("ProductVersion", &version);
-        res.set("LegalCopyright", "Copyright © 2026. MIT License"); // It’s almost 2027 - what would you like as a gift?
+        res.set("LegalCopyright", "Copyright © 2026. MIT License");
         res.set("OriginalFilename", "rustcode.exe");
         res.compile().expect("Windows resource compilation error");
     }
+}
+
+fn run_git(args: &[&str]) -> Option<String> {
+    let output = Command::new("git").args(args).output().ok()?;
+    if output.status.success() {
+        let s = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        if !s.is_empty() {
+            return Some(s);
+        }
+    }
+    None
 }

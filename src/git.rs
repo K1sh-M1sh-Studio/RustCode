@@ -140,3 +140,162 @@ pub fn status(root: &Path) -> Status {
         .collect();
     Status::Repo(st)
 }
+
+#[derive(Clone)]
+pub struct Commit {
+    pub hash: String,
+    pub parents: Vec<String>,
+    pub author: String,
+    pub email: String,
+    pub date: String,
+    pub refs: Vec<String>,
+    pub subject: String,
+    pub body: String,
+}
+
+#[derive(Clone)]
+pub struct FileStat {
+    pub added: String,
+    pub removed: String,
+    pub path: String,
+}
+
+/// A piece of a branch line inside one history row. `from` is the column at the start, `to` at the end.
+pub struct Segment {
+    pub from: usize,
+    pub to: usize,
+    pub part: Part,
+    pub color: usize,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Part {
+    Full,
+    Top,
+    Bottom,
+}
+
+pub struct GraphRow {
+    pub col: usize,
+    pub color: usize,
+    pub segments: Vec<Segment>,
+}
+
+pub fn history(top: &Path, limit: usize) -> Result<Vec<Commit>, String> {
+    let n = limit.to_string();
+    let out = run(top, &[
+        "log", "--date-order", "--decorate=full", "-n", &n,
+        "--date=format:%d.%m.%Y %H:%M",
+        "--pretty=format:%H%x1f%P%x1f%an%x1f%ae%x1f%ad%x1f%D%x1f%s%x1f%b%x1e",
+        "--branches", "--remotes", "--tags", "HEAD", "--",
+    ])?;
+    Ok(out
+        .split('\x1e')
+        .filter_map(|rec| {
+            let f: Vec<&str> = rec.trim_start().split('\x1f').collect();
+            if f.len() != 8 {
+                return None;
+            }
+            Some(Commit {
+                hash: f[0].to_string(),
+                parents: f[1].split_whitespace().map(str::to_string).collect(),
+                author: f[2].to_string(),
+                email: f[3].to_string(),
+                date: f[4].to_string(),
+                refs: f[5].split(", ").filter(|r| !r.is_empty()).map(str::to_string).collect(),
+                subject: f[6].to_string(),
+                body: f[7].trim().to_string(),
+            })
+        })
+        .collect())
+}
+
+pub fn commit_files(top: &Path, hash: &str) -> Result<Vec<FileStat>, String> {
+    let out = run(top, &[
+        "-c", "core.quotepath=false", "show", "--numstat", "--format=",
+        "--no-renames", "--diff-merges=first-parent", hash, "--",
+    ])?;
+    Ok(out
+        .lines()
+        .filter_map(|l| {
+            let mut p = l.splitn(3, '\t');
+            Some(FileStat {
+                added: p.next()?.to_string(),
+                removed: p.next()?.to_string(),
+                path: p.next()?.to_string(),
+            })
+        })
+        .collect())
+}
+
+/// Places commits (children before parents) into columns. Returns the rows and the number of columns.
+pub fn graph(commits: &[Commit]) -> (Vec<GraphRow>, usize) {
+    // Each lane waits for a certain commit and keeps its color
+    let mut lanes: Vec<Option<(&str, usize)>> = Vec::new();
+    let mut next_color = 0;
+    let mut width = 1;
+    let mut rows = Vec::with_capacity(commits.len());
+
+    fn free_lane(lanes: &mut Vec<Option<(&str, usize)>>) -> usize {
+        match lanes.iter().position(Option::is_none) {
+            Some(i) => i,
+            None => {
+                lanes.push(None);
+                lanes.len() - 1
+            }
+        }
+    }
+
+    for c in commits {
+        let hash = c.hash.as_str();
+        let waiting = lanes.iter().position(|l| matches!(l, Some((h, _)) if *h == hash));
+        let col = waiting.unwrap_or_else(|| free_lane(&mut lanes));
+        let color = match (waiting, &lanes[col]) {
+            (Some(_), Some((_, color))) => *color,
+            _ => {
+                next_color += 1;
+                next_color - 1
+            }
+        };
+
+        let mut segments = Vec::new();
+        for (i, lane) in lanes.iter_mut().enumerate() {
+            let Some((h, lane_color)) = *lane else { continue };
+            if h == hash {
+                segments.push(Segment { from: i, to: col, part: Part::Top, color: lane_color });
+                *lane = None;
+            } else {
+                segments.push(Segment { from: i, to: i, part: Part::Full, color: lane_color });
+            }
+        }
+
+        for (n, parent) in c.parents.iter().enumerate() {
+            let parent = parent.as_str();
+            let existing = lanes.iter().enumerate().find_map(|(i, l)| match l {
+                Some((h, color)) if *h == parent => Some((i, *color)),
+                _ => None,
+            });
+            let (to, line_color) = match existing {
+                Some(found) => found,
+                None => {
+                    let (to, line_color) = if n == 0 {
+                        (col, color)
+                    } else {
+                        next_color += 1;
+                        (free_lane(&mut lanes), next_color - 1)
+                    };
+                    lanes[to] = Some((parent, line_color));
+                    (to, line_color)
+                }
+            };
+            segments.push(Segment { from: col, to, part: Part::Bottom, color: line_color });
+        }
+
+        width = width.max(lanes.len()).max(col + 1);
+        while matches!(lanes.last(), Some(None)) {
+            lanes.pop();
+        }
+        rows.push(GraphRow { col, color, segments });
+    }
+    (rows, width)
+}

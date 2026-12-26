@@ -88,6 +88,11 @@ impl App {
                             }
                         });
                 });
+
+                if !s.launch_choices.is_empty() && ui.button(&loc.launch_reset).clicked() {
+                    s.launch_choices.clear();
+                    changed = true;
+                }
             }
         });
         self.show_settings = open;
