@@ -39,7 +39,14 @@ impl App {
             }
 
             ui.horizontal(|ui| {
-                ui.add(egui::Image::new(egui::include_image!("../../images/iconPNG/Icon16.png")).max_size(vec2(16.0, 16.0)));
+                ui.add(
+                    egui::Image::new(egui::include_image!(concat!(
+                        env!("CARGO_MANIFEST_DIR"),
+                        "/images/IconPNG/Icon16.png"
+                    )))
+                    .max_size(vec2(16.0, 16.0)),
+                );
+
                 self.menu_bar(ui);
 
                 if !platform::IS_ANDROID {
