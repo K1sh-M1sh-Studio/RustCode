@@ -29,13 +29,13 @@ impl App {
                             let msg = s.trim();
                             self.git_msg = format!("✔ {label}\n{msg}");
                             self.output_log = format!("> git {label}\n{msg}\n");
-                            self.status = format!("{}", &self.loc.git_ready);
+                            self.status = self.loc.git_ready.replace("{label}", &label);
                         }
                         Err(e) => {
                             let err = e.trim();
                             self.git_msg = format!("✖ {label}\n{err}");
                             self.output_log = format!("> git {label}\n{err}\n");
-                            self.status = format!("{}", &self.loc.git_error);
+                            self.status = self.loc.git_error.replace("{label}", &label);
                         }
                     }
                 }
@@ -55,6 +55,7 @@ impl App {
                 Msg::History { uid, result } => self.on_history(uid, result),
                 Msg::CommitFiles { uid, hash, result } => self.on_commit_files(uid, hash, result),
                 Msg::Update { result, manual } => self.on_update_result(result, manual),
+                Msg::Search { id, hits } => self.on_search(id, hits),
                 Msg::Todos { scan_id, items } => {
                     self.todo_scanning = false;
                     if scan_id == self.todo_gen {
@@ -75,6 +76,7 @@ impl App {
                     self.run_pid = None;
                     self.task_done_at = Some(Instant::now());
                     self.save_output_log();
+                    self.collect_problems();
                     match result {
                         Ok(st) => {
                             let has_warnings = self.output_log.to_lowercase().contains("warning");

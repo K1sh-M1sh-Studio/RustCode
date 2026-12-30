@@ -78,6 +78,8 @@ impl App {
             return;
         }
         self.output_log.clear();
+        self.problems.clear();
+        self.show_problems = false;
         self.output_log.push_str(&format!("> {shown}\n"));
         self.show_output = true;
 

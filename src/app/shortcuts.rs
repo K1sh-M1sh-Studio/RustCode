@@ -10,6 +10,17 @@ impl App {
         }
         if self.term_focused { return; }
 
+        // Shift variants go first: egui lets "Ctrl+X" also match "Ctrl+Shift+X"
+        let cs = Modifiers::COMMAND.plus(Modifiers::SHIFT);
+        if ctx.input_mut(|i| i.consume_key(cs, Key::P)) { self.open_palette(true); }
+        if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::P)) { self.open_palette(false); }
+        if ctx.input_mut(|i| i.consume_key(cs, Key::F)) { self.open_search(); }
+        if ctx.input_mut(|i| i.consume_key(cs, Key::M)) {
+            self.show_output = true;
+            self.show_problems = true;
+        }
+        if ctx.input_mut(|i| i.consume_key(cs, Key::G)) { self.show_panel(Side::Git); }
+
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F1)) { self.show_about = true; }
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F8)) { self.show_github = true; }
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F2)) { self.show_settings = true; }
@@ -48,8 +59,6 @@ impl App {
             self.focus_goto = true;
         }
 
-        let cs = Modifiers::COMMAND.plus(Modifiers::SHIFT);
-        if ctx.input_mut(|i| i.consume_key(cs, Key::G)) { self.show_panel(Side::Git); }
         if ctx.input_mut(|i| i.consume_key(cs, Key::E)) { self.show_panel(Side::Explorer); }
         if ctx.input_mut(|i| i.consume_key(cs, Key::T)) { self.show_panel(Side::Todo); }
         if ctx.input_mut(|i| i.consume_key(cs, Key::O)) {

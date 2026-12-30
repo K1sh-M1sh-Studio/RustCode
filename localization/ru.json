@@ -204,5 +204,13 @@
   "update_check": "Проверить обновления",
   "update_latest": "У вас последняя версия",
   "update_failed": "Не удалось проверить обновления",
-  "update_checking": "Проверка обновлений..."
+  "update_checking": "Проверка обновлений...",
+  "problems": "Проблемы",
+  "problems_current_file": "Только текущий файл",
+  "problems_none": "Проблем не найдено",
+  "command_palette": "Палитра команд",
+  "quick_open": "Быстрое открытие файла",
+  "search_project": "Поиск по проекту",
+  "palette_files_hint": "Введите имя файла",
+  "palette_commands_hint": "Введите команду"
 }

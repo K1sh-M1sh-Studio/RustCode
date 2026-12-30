@@ -29,13 +29,26 @@ impl App {
                 .min_height(40.0)
                 .show(ctx, |ui| {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(&self.loc.output_text).small().strong());
-                        if ui.small_button(&self.loc.clearning_btn).clicked() { self.output_log.clear(); }
+                        if ui.selectable_label(!self.show_problems, RichText::new(&self.loc.output_text).small().strong()).clicked() {
+                            self.show_problems = false;
+                        }
+                        let title = format!("{} ({})", self.loc.problems, self.problems.len());
+                        if ui.selectable_label(self.show_problems, RichText::new(title).small().strong()).clicked() {
+                            self.show_problems = true;
+                        }
+                        if ui.small_button(&self.loc.clearning_btn).clicked() {
+                            self.output_log.clear();
+                            self.problems.clear();
+                        }
                         if ui.small_button(&self.loc.hide_btn).clicked() { self.show_output = false; }
                     });
-                    egui::ScrollArea::vertical().auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
-                        ui.add(egui::Label::new(RichText::new(&self.output_log).monospace().small()).selectable(true));
-                    });
+                    if self.show_problems {
+                        self.problems_ui(ui);
+                    } else {
+                        egui::ScrollArea::vertical().auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
+                            ui.add(egui::Label::new(RichText::new(&self.output_log).monospace().small()).selectable(true));
+                        });
+                    }
                 });
             if can_record { self.layout.output_height = out.response.rect.height(); }
         }

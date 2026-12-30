@@ -6,10 +6,7 @@ Here will be a short roadmap showing what has been done, what will be done, and 
 ---
 
 ### What is planned:
-
-- [ ] - Highlighting errors and warnings directly in the code and in the ToWork panel
-- [ ] - List of errors for the project and in the file
-- [ ] - Expanding the list of available languages (Spanish, Chinese)
+All Done! Very Nice!
 
 ### What was done:
 
@@ -18,6 +15,9 @@ Here will be a short roadmap showing what has been done, what will be done, and 
 - [x] - TODO list to make sure you don’t forget what you wanted to do
 - [x] - The Ukrainian language has been created.
 - [x] - Warning about the release of a new update so you don’t forget to update
+- [x] - Highlighting errors and warnings directly in the code and in the ToWork panel
+- [x] - List of errors for the project and in the file
+- [x] - Expanding the list of available languages (Spanish, Chinese)
 
 ---
 

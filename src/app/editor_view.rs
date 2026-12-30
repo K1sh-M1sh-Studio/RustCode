@@ -13,6 +13,7 @@ struct TextArea<'a> {
     rh: f32,
     gw: f32,
     rows: usize,
+    marks: &'a [(usize, bool, String)],
 }
 
 fn text_area(
@@ -76,6 +77,9 @@ fn text_area(
             if let Some(gr) = gutter {
                 paint::line_numbers(ui, &out.galley, out.galley_pos, gr, p.fg, p.font, p.rh);
             }
+            if !p.marks.is_empty() {
+                paint::problem_marks(ui, &out.galley, out.galley_pos, gutter, p.marks, p.id);
+            }
         });
     });
     (changed, scroll_out.state.offset)
@@ -84,6 +88,7 @@ fn text_area(
 impl App {
     pub(crate) fn editor_ui(&mut self, ui: &mut egui::Ui) {
         let eff = self.eff.clone();
+        let marks = self.editor_marks();
         let theme: &Theme = self.themes.themes.get(&eff.theme)
             .or_else(|| self.themes.themes.get("base16-ocean.dark"))
             .unwrap_or_else(|| self.themes.themes.values().next().unwrap());
@@ -165,7 +170,7 @@ impl App {
         let mut changed = false;
         let ro_flag = *readonly;
 
-        let params = TextArea { id, eff: &eff, fg, font: &font, cw, rh, gw, rows };
+        let params = TextArea { id, eff: &eff, fg, font: &font, cw, rh, gw, rows, marks: &marks };
 
         let mut menu_action: Option<EditAction> = None;
         let menu_ctx = ctx.clone();

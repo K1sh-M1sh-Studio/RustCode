@@ -190,7 +190,7 @@
   "start_status_bar": "Launch: ",
   "rename_label": "Rename",
   "rename_text": "Attention: this file or folder may be used (imported) in other project files. Automatic link updating is not performed.",
-  "confrim_delete": "Confirmation of deletion",
+  "confirm_delete": "Confirmation of deletion",
   "delete_file_text": "Delete the file/directory without the possibility of recovery: ",
   "object_can_use": "The object can be used in other parts of the project.",
   "task_comp": "Task completion",
@@ -204,5 +204,13 @@
   "update_check": "Check for updates",
   "update_latest": "You have the latest version",
   "update_failed": "Could not check for updates",
-  "update_checking": "Checking for updates..."
+  "update_checking": "Checking for updates...",
+  "problems": "Problems",
+  "problems_current_file": "Current file only",
+  "problems_none": "No problems found",
+  "command_palette": "Command Palette",
+  "quick_open": "Quick Open File",
+  "search_project": "Search in Project",
+  "palette_files_hint": "Type a file name",
+  "palette_commands_hint": "Type a command"
 }

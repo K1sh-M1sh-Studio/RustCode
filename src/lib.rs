@@ -5,8 +5,8 @@
 
 mod app;
 mod clipboard;
+mod diagnostics;
 mod editor;
-#[cfg(target_os = "android")]
 mod fonts;
 mod git;
 mod highlight;

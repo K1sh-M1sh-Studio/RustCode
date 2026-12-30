@@ -8,6 +8,8 @@ pub enum Language {
     En,
     Ru,
     Uk,
+    Es,
+    Zh,
 }
 
 impl Default for Language {
@@ -19,8 +21,11 @@ impl Default for Language {
 impl Language {
     pub fn from_system() -> Self {
         if let Some(locale) = sys_locale::get_locale() {
-            if locale.to_lowercase().starts_with("ru") {
-                return Language::Ru;
+            let locale = locale.to_lowercase();
+            for (prefix, lang) in [("ru", Language::Ru), ("uk", Language::Uk), ("es", Language::Es), ("zh", Language::Zh)] {
+                if locale.starts_with(prefix) {
+                    return lang;
+                }
             }
         }
         Language::En
@@ -30,7 +35,9 @@ impl Language {
         match self {
             Language::En => "English",
             Language::Ru => "Русский",
-            Language::Uk => "Україський"
+            Language::Uk => "Українська",
+            Language::Es => "Español",
+            Language::Zh => "Chinese (Simplified)",
         }
     }
 }
@@ -203,7 +210,7 @@ pub struct Loc {
     pub push_failed_title: String,
     pub push_failed_text: String,
     pub push_force_hint: String,
-    pub push_continue_anyway: String,
+    pub push_continue_anyway: String,
     pub update_git_btn_hover: String,
     pub update_btn_hover: String,
     pub report_a_bug_btn_down: String,
@@ -211,9 +218,9 @@ pub struct Loc {
     pub warning_start: String,
     pub git_branch_text: String,
     pub incoming_changes: String,
-    pub outgoing_changes: String,
+    pub outgoing_changes: String,
     pub start_btn_hover: String,
-    pub compil_hover: String,
+    pub compil_hover: String,
     pub idea_button: String,
     pub idea_hover: String,
     pub known_bugs: String,
@@ -224,7 +231,7 @@ pub struct Loc {
     pub todo_filter_hint: String,
     pub todo_refresh_hover: String,
     pub detach_panel: String,
-    pub dock_panel: String,
+    pub dock_panel: String,
     pub task_logs: String,
     pub compil_status_bar: String,
     pub start_status_bar: String,
@@ -244,7 +251,15 @@ pub struct Loc {
     pub update_check: String,
     pub update_latest: String,
     pub update_failed: String,
-    pub update_checking: String
+    pub update_checking: String,
+    pub problems: String,
+    pub problems_current_file: String,
+    pub problems_none: String,
+    pub command_palette: String,
+    pub quick_open: String,
+    pub search_project: String,
+    pub palette_files_hint: String,
+    pub palette_commands_hint: String
 }
 
 impl Loc {
@@ -253,6 +268,8 @@ impl Loc {
             Language::Ru => include_str!("../localization/ru.json"),
             Language::En => include_str!("../localization/en.json"),
             Language::Uk => include_str!("../localization/uk.json"),
+            Language::Es => include_str!("../localization/es.json"),
+            Language::Zh => include_str!("../localization/zh.json"),
         };
         serde_json::from_str(raw).expect("Invalid localization JSON")
     }

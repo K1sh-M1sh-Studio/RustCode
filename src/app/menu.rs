@@ -149,6 +149,11 @@ impl App {
         });
             let loc = self.loc.clone();
             ui.menu_button(&loc.view, |ui| {
+                if ui.button(format!("{} (Ctrl+Shift+P)", loc.command_palette)).clicked() { self.open_palette(true); ui.close_menu(); }
+                if ui.button(format!("{} (Ctrl+P)", loc.quick_open)).clicked() { self.open_palette(false); ui.close_menu(); }
+                if ui.button(format!("{} (Ctrl+Shift+F)", loc.search_project)).clicked() { self.open_search(); ui.close_menu(); }
+                if ui.button(format!("{} (Ctrl+Shift+M)", loc.problems)).clicked() { self.show_output = true; self.show_problems = true; ui.close_menu(); }
+                ui.separator();
                 if ui.button(&loc.sidebar).clicked() { self.show_side = !self.show_side; ui.close_menu(); }
                 if ui.button(&loc.terminal).clicked() { self.show_terminal = !self.show_terminal; ui.close_menu(); }
                 if ui.button(&loc.output).clicked() { self.show_output = !self.show_output; ui.close_menu(); }

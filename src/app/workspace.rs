@@ -23,6 +23,9 @@ impl App {
         self.badges.clear();
         self.dir_cache.clear();
         self.git_msg.clear();
+        self.problems.clear();
+        self.palette = None;
+        self.reset_search();
         self.trusted = self.trust.is_trusted(&p);
         self.trust_prompt = !self.trusted;
         self.root = Some(p);

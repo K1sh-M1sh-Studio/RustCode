@@ -3,6 +3,14 @@
 
 ---
 
+### Changes for 12.30.2026:
+1. Errors and warnings are highlighted in the code, with a Problems list for the project or the current file.
+2. Spanish and Simplified Chinese have been added.
+3. Command palette (Ctrl+Shift+P), quick file open (Ctrl+P) and project search (Ctrl+Shift+F).
+4. Fixed: Ctrl+Shift+G, the title of the delete dialog, `{label}` in the git status text.
+
+---
+
 ### Changes for 12.26.2026:
 1. A detailed Git history in the form of branches has been added.
 2. A system for opening files as programs has been added (extensions: .exe, .com, .bat, .cmd, .ps1, .vbs, .msi, .py, .sh, .bash, .run, .AppImage, .jar).

@@ -14,7 +14,9 @@ mod git_panel;
 mod launch;
 mod layout;
 mod menu;
+mod palette;
 mod panels;
+mod problems;
 mod settings_dialog;
 mod shortcuts;
 mod terminal_panel;
@@ -104,6 +106,7 @@ pub(crate) enum Msg {
     RunText(String),
     RunDone { result: Result<std::process::ExitStatus, String> },
     Todos { scan_id: u64, items: Vec<TodoItem> },
+    Search { id: u64, hits: Vec<palette::Hit> },
     Update { result: Result<Option<UpdateInfo>, String>, manual: bool },
 }
 
@@ -247,6 +250,12 @@ pub(crate) struct App {
 
     md_cache: egui_commonmark::CommonMarkCache,
 
+    problems: Vec<problems::Problem>,
+    show_problems: bool,
+    problems_file_only: bool,
+    palette: Option<palette::Palette>,
+    search: palette::Search,
+
     layout: LayoutData,
     layout_saved: LayoutData,
     layout_save_at: Instant,
@@ -272,8 +281,7 @@ impl App {
         let user: Settings = settings::load_json(&settings::user_settings_path());
         let loc = Loc::load(user.language);
         egui_extras::install_image_loaders(&cc.egui_ctx);
-        #[cfg(target_os = "android")]
-        crate::fonts::install(&cc.egui_ctx);
+        crate::fonts::install(&cc.egui_ctx, user.language == Language::Zh);
 
         #[cfg(debug_assertions)]
         cc.egui_ctx.all_styles_mut(|s| s.debug.show_unaligned = false);
@@ -370,6 +378,12 @@ impl App {
             run_pid: None,
             rx,
             md_cache: egui_commonmark::CommonMarkCache::default(),
+
+            problems: Vec::new(),
+            show_problems: false,
+            problems_file_only: false,
+            palette: None,
+            search: Default::default(),
 
             layout_saved: layout.clone(),
             layout,
@@ -483,6 +497,8 @@ impl eframe::App for App {
         }
         self.ui_floating_panels(ctx);
         self.ui_dialogs(ctx);
+        self.ui_search(ctx);
+        self.ui_palette(ctx);
         self.ui_task_window(ctx);
         self.ui_picker(ctx);
         platform::sync_soft_keyboard(ctx);

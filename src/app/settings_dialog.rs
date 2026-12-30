@@ -86,6 +86,12 @@ impl App {
                                 self.loc = Loc::load(Language::Uk);
                                 changed = true;
                             }
+                            for lang in [Language::Es, Language::Zh] {
+                                if ui.selectable_value(&mut s.language, lang, lang.label()).changed() {
+                                    self.loc = Loc::load(lang);
+                                    changed = true;
+                                }
+                            }
                         });
                 });
 
@@ -96,6 +102,14 @@ impl App {
             }
         });
         self.show_settings = open;
+        if changed {
+            // Adds or removes the Chinese font after a language switch
+            static CJK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+            let cjk = self.user.language == Language::Zh;
+            if CJK.swap(cjk, std::sync::atomic::Ordering::Relaxed) != cjk {
+                crate::fonts::install(ctx, cjk);
+            }
+        }
         if changed || pchanged {
             self.recompute();
             settings::save_json(&settings::user_settings_path(), &self.user);
